@@ -40,6 +40,7 @@
     "apps/web": {
       "name": "@picky/web",
       "dependencies": {
+        "@contentsquare/tag-sdk": "^1.1.0",
         "@picky/catalog": "workspace:*",
         "@picky/ui-tokens": "workspace:*",
         "@tanstack/react-query": "^5.104.1",
@@ -71,6 +72,8 @@
     },
   },
   "packages": {
+    "@contentsquare/tag-sdk": ["@contentsquare/tag-sdk@1.1.0", "", {}, "sha512-cZibHPHEOmNmVG9MqhSGvXAGbjUK4wpGXzNMNbacjxgSrLxe8QziXLNq2ICwj1xww/6/yADjlbij47zqw4xNRw=="],
+
     "@emnapi/runtime": ["@emnapi/runtime@1.11.3", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA=="],
 
     "@huggingface/jinja": ["@huggingface/jinja@0.5.10", "", {}, "sha512-SgS1D1bglQ94ceD4ZCL6eayUDy9uV1xuyk61OjgSxU5GJh7upqZCKII0JoTYMc6wWsg3JUgaPRX0ElQzXPk3Cw=="],

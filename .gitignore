@@ -31,3 +31,6 @@ brag-output*/
 # Chrome Web Store packages (bun run package:extension)
 apps/extension/release/
 .vercel
+
+# Contentsquare wizard verify reports
+.cs-wizard/

@@ -9,6 +9,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@contentsquare/tag-sdk": "^1.1.0",
     "@picky/catalog": "workspace:*",
     "@picky/ui-tokens": "workspace:*",
     "@tanstack/react-query": "^5.104.1",
