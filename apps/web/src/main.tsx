@@ -6,6 +6,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createAuthClient } from "./api/auth-client.ts";
 import { createComparisonsClient } from "./api/comparisons-client.ts";
+import { contentsquareTagUrl, injectContentsquare } from "./analytics/contentsquare.ts";
 import { createWindowExtensionBridge } from "./api/extension-bridge.ts";
 import { createProductsClient } from "./api/products-client.ts";
 import { createSessionExpiryHandler } from "./auth/session-expiry.ts";
@@ -38,6 +39,16 @@ const onApiError = createSessionExpiryHandler(queryClient, router);
 // Vercel Web Analytics: privacy-friendly page views, no cookies. It follows client-side route changes on its own,
 // and only reports from a Vercel deployment (in development it logs to the console instead).
 injectWebAnalytics({ mode: import.meta.env.PROD ? "production" : "development" });
+
+// Contentsquare: only when VITE_CONTENTSQUARE_TAG_ID is set. The tag counts the first page view; the router reports
+// later client-side navigations, which the tag cannot see on its own.
+const contentsquareUrl = contentsquareTagUrl(import.meta.env);
+if (contentsquareUrl !== undefined) {
+  const trackPageview = injectContentsquare(window, contentsquareUrl);
+  router.subscribe("onResolved", ({ fromLocation, pathChanged, toLocation }) => {
+    if (fromLocation !== undefined && pathChanged) trackPageview(toLocation.href);
+  });
+}
 
 const rootElement = document.getElementById("root");
 if (rootElement === null) throw new Error('Missing <div id="root"> in index.html; expected the Vite entry markup');

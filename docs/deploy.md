@@ -64,6 +64,7 @@ Environment variables:
 | `picky-api`     | `WEB_ORIGIN`               | `https://<web domain>`                         |
 | `picky-web`     | `VITE_PICKY_EXTENSION_URL` | Optional; defaults to the store listing        |
 | `picky-web`     | `PICKY_SITE_URL`           | Optional; public origin for link previews      |
+| `picky-web`     | `VITE_CONTENTSQUARE_TAG_ID` | Optional; Contentsquare tag id, off when unset |
 | `picky-landing` | `VITE_PICKY_WEB_URL`       | `https://<web domain>` (defaults to localhost) |
 
 `PICKY_SITE_URL` fills in the absolute `og:url` and `og:image` tags that chat apps use for link
