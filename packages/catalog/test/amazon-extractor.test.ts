@@ -42,6 +42,32 @@ describe("extractAmazonProduct on amazon.com", () => {
   });
 });
 
+describe("extractAmazonProduct on a beta storefront in another language", () => {
+  test("amazon.de reads euro prices with a decimal comma and the brand from its Marke row", () => {
+    const page = parseHtmlPage(
+      `<span id="productTitle">Sony WH-1000XM5 Kopfhörer</span>
+       <span class="priceToPay"><span class="a-offscreen">299,99 €</span></span>
+       <table id="productDetails_techSpec_section_1"><tr><th>Marke</th><td>Sony</td></tr></table>`,
+    );
+    const snapshot = extractAmazonProduct(page, { asin: "B09XS7JWHH" }, CAPTURED_AT, shoppingSite("amazon.de"));
+    expect(snapshot.source).toBe("amazon.de");
+    expect(snapshot.url).toBe("https://www.amazon.de/dp/B09XS7JWHH");
+    expect(snapshot.price).toEqual({ amount: 299.99, currency: "EUR" });
+    expect(snapshot.brand).toBe("Sony");
+  });
+
+  test("amazon.co.jp reads yen and the brand from its ブランド row", () => {
+    const page = parseHtmlPage(
+      `<span id="productTitle">ソニー ヘッドホン</span>
+       <span class="priceToPay"><span class="a-offscreen">￥59,400</span></span>
+       <table id="productDetails_techSpec_section_1"><tr><th>ブランド</th><td>ソニー(SONY)</td></tr></table>`,
+    );
+    const snapshot = extractAmazonProduct(page, { asin: "B09XS7JWHH" }, CAPTURED_AT, shoppingSite("amazon.co.jp"));
+    expect(snapshot.price).toEqual({ amount: 59400, currency: "JPY" });
+    expect(snapshot.brand).toBe("ソニー(SONY)");
+  });
+});
+
 describe.each([
   ["amazon.in", AMAZON_IN, "https://www.amazon.in/s?k=x"],
   ["amazon.com", AMAZON_COM, "https://www.amazon.com/s?k=x"],

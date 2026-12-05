@@ -29,9 +29,13 @@ Add an entry to `SITE_LIST` in [`packages/catalog/src/sites/shopping-sites.ts`](
 Order matters only for display (store filter, lists).
 
 **Beta stores.** A store whose reader was written without captured pages gets `status: "beta"`.
-Store lists show it as Beta, and its source goes in `SOURCES_WITHOUT_FIXTURES` (step 3). Drop the
-flag once a real page is captured as a fixture and the reader passes it. Beta entries go after the
-established stores in `SITE_LIST`, so those stay first in every list.
+Store lists show it as Beta (a store is tagged only when every storefront is beta), and the fixture
+test exempts it from needing a captured page (step 3). Drop the flag once a real page is captured as a
+fixture and the reader passes it. Beta entries go after the established stores in `SITE_LIST`, so those
+stay first in every list.
+
+**Another Amazon country.** Add one line to `AMAZON_STOREFRONTS` with its domain, currency and
+`beta: true`. Its brand row label goes in `BRAND_LABELS` in `amazon-extractor.ts` if the language is new.
 
 ## 2. Give it a page reader
 

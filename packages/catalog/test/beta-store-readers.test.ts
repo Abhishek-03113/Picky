@@ -8,7 +8,8 @@ import { isBetaStore, shoppingStores } from "../src/sites/shopping-stores.ts";
 // Beta stores have no captured page yet (page-fixtures.test.ts exempts them), so this checks the one thing
 // every store page carries, schema.org JSON-LD, reads into the same snapshot shape as the established
 // stores: the store's own source and id, a canonical URL, title, brand, price in the store's currency.
-const BETA_SITES = SHOPPING_SITES.filter((site) => site.status === "beta");
+// Amazon's beta storefronts share the captured Amazon reader; amazon-storefronts.test.ts covers them.
+const BETA_SITES = SHOPPING_SITES.filter((site) => site.status === "beta" && site.reader !== "amazon");
 
 function productPage(name: string, currency: string): string {
   const ld = {

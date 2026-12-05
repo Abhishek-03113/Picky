@@ -1,5 +1,5 @@
 import { firstAttr, firstText, type PageNode } from "../../page/page-node.ts";
-import { NO_IDENTIFIERS, type ProductSnapshot } from "../../product-snapshot.ts";
+import { NO_IDENTIFIERS, type ProductSnapshot, type SpecGroup } from "../../product-snapshot.ts";
 import type { SupportedSite } from "../../sites/shopping-sites.ts";
 import { textOrNull } from "../../text/normalize-text.ts";
 import { ProductPageError } from "../product-page-error.ts";
@@ -14,6 +14,9 @@ import { extractAmazonSizeCharts } from "./amazon-size-charts.ts";
 import { extractAmazonSpecGroups } from "./amazon-specs.ts";
 import { canonicalAmazonUrl, parseAmazonProductUrl, type AmazonProductRef } from "./amazon-url.ts";
 import { extractAmazonVariant } from "./amazon-variant.ts";
+
+// The brand row's label in each storefront's language (en, de, fr, it/es/pt, nl, sv, pl/tr, ja, ar).
+const BRAND_LABELS = ["Brand", "Marke", "Marque", "Marca", "Merk", "Märke", "Marka", "ブランド", "العلامة التجارية"];
 
 // Byline reads "Visit the Apple Store" or "Brand: Apple".
 const BYLINE_BRAND = /^(?:Visit the (.+?) Store|Brand:\s*(.+))$/;
@@ -63,7 +66,7 @@ export function extractAmazonProduct(
     externalId: asin,
     url: canonicalAmazonUrl(asin, site),
     title,
-    brand: findSpecValue(specGroups, "Brand") ?? extractBylineBrand(page),
+    brand: brandFromSpecs(specGroups) ?? extractBylineBrand(page),
     category: categoryFromCrumbs(amazonBreadcrumbLabels(page), title),
     price,
     listPrice: extractAmazonListPrice(page, site.currency),
@@ -91,4 +94,8 @@ function requireAmazonTitle(page: PageNode, ref: AmazonProductRef): string {
 function extractBylineBrand(page: PageNode): string | null {
   const match = BYLINE_BRAND.exec(firstText(page, ["#bylineInfo"]) ?? "");
   return textOrNull(match?.[1] ?? match?.[2]);
+}
+
+function brandFromSpecs(specGroups: readonly SpecGroup[]): string | null {
+  return BRAND_LABELS.map((label) => findSpecValue(specGroups, label)).find((brand) => brand !== null) ?? null;
 }

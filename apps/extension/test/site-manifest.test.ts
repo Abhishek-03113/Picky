@@ -25,7 +25,15 @@ describe("withSiteFields", () => {
     expect(manifest.host_permissions).toEqual(siteHostPermissions(requiredStoreSites()));
     expect(manifest.optional_host_permissions).toEqual(siteHostPermissions(optionalStoreSites()));
     expect(requiredStoreSites().map((site) => site.brand)).toEqual(["Amazon", "Amazon", "Flipkart"]);
-    expect(optionalStoreSites().map((site) => site.brand)).toEqual(["Walmart", "Target", "Best Buy", "eBay", "Etsy"]);
+    expect([...new Set(optionalStoreSites().map((site) => site.brand))]).toEqual([
+      "Amazon",
+      "Walmart",
+      "Target",
+      "Best Buy",
+      "eBay",
+      "Etsy",
+    ]);
+    expect(optionalStoreSites().some((site) => site.source === "amazon.co.uk")).toBe(true);
     // Every store is reachable one way or the other, and none is both.
     expect(manifest.host_permissions).toHaveLength(requiredStoreSites().length);
     expect(manifest.optional_host_permissions).toHaveLength(optionalStoreSites().length);
@@ -36,7 +44,9 @@ describe("withSiteFields", () => {
     const description = String(withSiteFields(await readTemplate()).description);
     expect(description).toContain("Amazon and Flipkart");
     expect(description).not.toContain(BRANDS_PLACEHOLDER);
-    for (const site of optionalStoreSites()) expect(description).not.toContain(site.brand);
+    const requiredBrands = new Set(requiredStoreSites().map((site) => site.brand));
+    for (const site of optionalStoreSites().filter((optional) => !requiredBrands.has(optional.brand)))
+      expect(description).not.toContain(site.brand);
     expect(description.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
   });
 

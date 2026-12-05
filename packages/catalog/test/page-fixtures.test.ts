@@ -3,6 +3,7 @@ import { extractProductSnapshot } from "../src/extract/extract-product.ts";
 import { wrapDomDocument } from "../src/page/dom-page.ts";
 import { ProductSnapshotSchema } from "../src/product-snapshot-schema.ts";
 import { PRODUCT_SOURCES, type ProductSource } from "../src/product-snapshot.ts";
+import { SHOPPING_SITES } from "../src/sites/shopping-sites.ts";
 import { DirectoryFixtureFiles } from "../src/testing/fixture-files.ts";
 import { PAGE_FIXTURES_DIR, PageFixtureStore, readSnapshotFromHtml } from "../src/testing/page-fixtures.ts";
 import { domFromHtml } from "./support/dom-from-html.ts";
@@ -13,14 +14,11 @@ const store = new PageFixtureStore(new DirectoryFixtureFiles(PAGE_FIXTURES_DIR))
 const fixtures = await Promise.all((await store.listNames()).map((name) => store.read(name)));
 
 // amazon.com shares the amazon.in extractor and has unit tests, but no captured page yet: capture one with
-// `bun run fixtures:capture https://www.amazon.com/dp/<ASIN> <slug>` and drop it from this list.
+// `bun run fixtures:capture https://www.amazon.com/dp/<ASIN> <slug>` and drop it from this list. Beta stores
+// have none by definition; capturing one is how a store leaves beta.
 const SOURCES_WITHOUT_FIXTURES: ReadonlySet<ProductSource> = new Set([
   "amazon.com",
-  "walmart.com",
-  "target.com",
-  "bestbuy.com",
-  "ebay.com",
-  "etsy.com",
+  ...SHOPPING_SITES.filter((site) => site.status === "beta").map((site) => site.source),
 ]);
 
 test("there is at least one fixture per supported source", () => {
