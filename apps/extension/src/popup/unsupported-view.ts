@@ -1,4 +1,4 @@
-import { shoppingStores, siteDomain, type ShoppingStore } from "@picky/catalog/sites";
+import { isBetaStore, shoppingStores, siteDomain, type ShoppingStore } from "@picky/catalog/sites";
 import type { Dom } from "./dom.ts";
 import { renderNoticeView } from "./notice-view.ts";
 
@@ -26,6 +26,7 @@ function renderSupportedSites(dom: Dom): HTMLElement {
     dom.el("li", { className: "site-row" }, [
       dom.icon("check", "icon-xs icon-done"),
       dom.el("span", { className: "site-name", text: store.name }),
+      ...(isBetaStore(store) ? [dom.el("span", { className: "site-beta", text: "Beta" })] : []),
       dom.el("span", { className: "muted-sm site-pages", text: storeWhere(store) }),
     ]),
   );

@@ -10,7 +10,7 @@ export {
   type SiteReader,
   type SupportedSite,
 } from "./shopping-sites.ts";
-export { shoppingStores, type ShoppingStore } from "./shopping-stores.ts";
+export { isBetaStore, shoppingStores, type ShoppingStore } from "./shopping-stores.ts";
 export {
   formatList,
   storeBrandsText,

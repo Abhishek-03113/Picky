@@ -1,4 +1,4 @@
-import { shoppingStores, supportedStoresText } from "@picky/catalog/sites";
+import { isBetaStore, shoppingStores, supportedStoresText } from "@picky/catalog/sites";
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { BeforeAfter } from "../src/components/home/before-after.tsx";
@@ -115,7 +115,9 @@ describe("homepage sections", () => {
     expect(render(<Features />).match(/<dt>/g)).toHaveLength(4);
     const sites = render(<SupportedSites />);
     expect(sites.match(/<li>.*?<\/li>/g)?.map((item) => item.replace(/<[^>]+>/g, ""))).toEqual(
-      shoppingStores().map((store) => store.name),
+      shoppingStores().map((store) => (isBetaStore(store) ? `${store.name}Beta` : store.name)),
     );
+    expect(sites).toContain('Walmart<span class="badge">Beta</span>');
+    expect(sites).not.toContain('Amazon<span class="badge">');
   });
 });
