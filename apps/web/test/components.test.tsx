@@ -87,6 +87,14 @@ describe("SpecSheet", () => {
     expect(html.match(/class="card spec-group"/g)).toHaveLength(2);
     expect(html).not.toContain("No details match");
   });
+
+  test("a product with no details says the store listed none, not that a search matched nothing", () => {
+    const html = renderToStaticMarkup(<SpecSheet groups={[]} />);
+    expect(html).toContain("Not listed");
+    expect(html).toContain("The store didn&#x27;t list details for this product.");
+    expect(html).not.toContain("No details match");
+    expect(html).not.toContain("Clear search");
+  });
 });
 
 describe("HighlightList", () => {

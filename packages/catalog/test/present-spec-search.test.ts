@@ -50,6 +50,10 @@ describe("specCountLabel", () => {
     expect(specCountLabel(groups, [groups[1]!], "battery")).toBe("1 matching detail");
     expect(specCountLabel(groups, groups, "a")).toBe("3 matching details");
   });
+
+  test("says Not listed when the page had no details at all", () => {
+    expect(specCountLabel([], [], "")).toBe("Not listed");
+  });
 });
 
 describe("specGroupAnchor", () => {

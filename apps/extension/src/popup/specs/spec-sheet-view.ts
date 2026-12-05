@@ -1,4 +1,10 @@
-import { filterSpecGroups, specCountLabel, type ProductSnapshot, type SpecGroup } from "@picky/catalog";
+import {
+  filterSpecGroups,
+  NO_DETAILS_LISTED,
+  specCountLabel,
+  type ProductSnapshot,
+  type SpecGroup,
+} from "@picky/catalog";
 import type { ReadColorOption } from "../../link-capture/color-page-reader.ts";
 import type { Dom } from "../dom.ts";
 import { renderSpecColorOptionsView } from "./spec-color-options-view.ts";
@@ -88,14 +94,25 @@ function paintSheet(
   const visible = filterSpecGroups(groups, query);
   slots.count.textContent = specCountLabel(groups, visible, query);
   slots.chips.replaceChildren(...nodesOf(renderGroupChips(dom, visible)));
-  slots.results.replaceChildren(...renderResults(dom, visible, query, onClear));
+  slots.results.replaceChildren(...renderResults(dom, groups, visible, query, onClear));
+}
+
+function renderNoDetails(dom: Dom): HTMLElement {
+  return dom.el("div", { className: "spec-card empty-state" }, [dom.el("strong", { text: NO_DETAILS_LISTED })]);
 }
 
 function nodesOf(node: HTMLElement | null): HTMLElement[] {
   return node === null ? [] : [node];
 }
 
-function renderResults(dom: Dom, visible: readonly SpecGroup[], query: string, onClear: () => void): HTMLElement[] {
+function renderResults(
+  dom: Dom,
+  groups: readonly SpecGroup[],
+  visible: readonly SpecGroup[],
+  query: string,
+  onClear: () => void,
+): HTMLElement[] {
+  if (groups.length === 0) return [renderNoDetails(dom)];
   if (visible.length === 0) return [renderNoMatches(dom, query, onClear)];
   return [renderGroupSections(dom, visible)];
 }

@@ -1,4 +1,4 @@
-import { filterSpecGroups, specCountLabel, specGroupAnchor, type SpecGroup } from "@picky/catalog";
+import { filterSpecGroups, NO_DETAILS_LISTED, specCountLabel, specGroupAnchor, type SpecGroup } from "@picky/catalog";
 import { useState } from "react";
 import { useFlashValue } from "../hooks/use-flash-value.ts";
 import { scrollToAnchor } from "./scroll-to-anchor.ts";
@@ -17,6 +17,14 @@ function NoMatches({ query, onClear }: { query: string; onClear: () => void }) {
       <button type="button" className="soft-button" onClick={onClear}>
         Clear search
       </button>
+    </div>
+  );
+}
+
+function NoDetails() {
+  return (
+    <div className="card empty-state">
+      <strong>{NO_DETAILS_LISTED}</strong>
     </div>
   );
 }
@@ -42,7 +50,8 @@ export function SpecSheet({ groups }: SpecSheetProps) {
         <SpecSearchBox query={query} onQueryChange={setQuery} />
       </div>
       <SpecGroupNav groups={visibleGroups} activeAnchor={highlighted} onSelect={jumpTo} />
-      {visibleGroups.length === 0 && <NoMatches query={query} onClear={() => setQuery("")} />}
+      {groups.length === 0 && <NoDetails />}
+      {groups.length > 0 && visibleGroups.length === 0 && <NoMatches query={query} onClear={() => setQuery("")} />}
       <div className="spec-groups">
         {visibleGroups.map((group) => (
           <SpecGroupCard key={group.title} group={group} highlighted={specGroupAnchor(group.title) === highlighted} />

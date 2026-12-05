@@ -31,9 +31,10 @@ export function countSpecs(groups: readonly SpecGroup[]): number {
 /**
  * Subtitle under "Specifications": the full size, or how many rows survive an active search.
  *
- * @example specCountLabel(all, visible, "") // "54 specs in 10 groups"; with a query: "3 matching specs"
+ * @example specCountLabel(all, visible, "") // "54 details in 10 sections"; with a query: "3 matching details"; none at all: "Not listed"
  */
 export function specCountLabel(all: readonly SpecGroup[], visible: readonly SpecGroup[], query: string): string {
+  if (all.length === 0) return "Not listed";
   if (query.trim() !== "") return `${countSpecs(visible)} matching ${countSpecs(visible) === 1 ? "detail" : "details"}`;
   return `${pluralize(countSpecs(all), "detail")} in ${pluralize(all.length, "section")}`;
 }
@@ -49,3 +50,6 @@ export function specGroupAnchor(title: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")}`;
 }
+
+/** Shown in place of the sections when the store's page listed no details at all (common on beta stores). */
+export const NO_DETAILS_LISTED = "The store didn't list details for this product.";

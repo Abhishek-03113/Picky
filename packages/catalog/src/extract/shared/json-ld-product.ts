@@ -191,7 +191,9 @@ function identifier(value: unknown): string {
 
 function aggregateRating(value: unknown): { ratingValue: number; ratingCount?: number } {
   const fields = record(value);
-  return { ratingValue: number(fields.ratingValue), ratingCount: optional(fields.ratingCount, number) };
+  // schema.org allows either count; stores that list only reviews send reviewCount.
+  const count = fields.ratingCount ?? fields.reviewCount;
+  return { ratingValue: number(fields.ratingValue), ratingCount: optional(count, number) };
 }
 
 function brandName(value: unknown): string {

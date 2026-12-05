@@ -34,6 +34,13 @@ describe("readJsonLdProduct", () => {
     });
   });
 
+  test("takes the rating count from reviewCount when the store sends no ratingCount", () => {
+    const page = parseHtmlPage(
+      ldScript({ "@type": "Product", name: "Kettle", aggregateRating: { ratingValue: "4.6", reviewCount: "1284" } }),
+    );
+    expect(readJsonLdProduct(page)?.rating).toEqual({ average: 4.6, count: 1284 });
+  });
+
   test("finds the Product inside @graph, skipping other types and coercing strings", () => {
     const page = parseHtmlPage(
       ldScript({
