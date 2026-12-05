@@ -22,6 +22,13 @@ const rowLabels = (view: HTMLElement): string[] =>
   [...view.querySelectorAll(".spec-row dt")].map((n) => n.textContent ?? "");
 
 describe("renderSpecSheetView", () => {
+  test("a product with no details says the store listed none, with no search to clear", () => {
+    const { view } = mount(buildSpecSnapshot({ specGroups: [] }));
+    expect(view.querySelector(".spec-sheet-head .subtle")?.textContent).toBe("Not listed");
+    expect(view.querySelector(".empty-state")?.textContent).toBe("The store didn't list details for this product.");
+    expect(view.textContent).not.toContain("Clear search");
+  });
+
   test("renders groups, rows, count label and a chip per group", () => {
     const { view } = mount();
     expect(view.querySelectorAll("section.spec-group").length).toBe(3);

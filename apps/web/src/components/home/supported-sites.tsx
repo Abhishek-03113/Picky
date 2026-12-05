@@ -22,6 +22,7 @@ export function SupportedSites({
           <li key={site.name}>
             <TickIcon />
             {site.name}
+            {site.beta && <span className="badge">Beta</span>}
           </li>
         ))}
       </ul>

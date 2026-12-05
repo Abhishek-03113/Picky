@@ -105,6 +105,15 @@ describe("renderPopupView", () => {
     expect(view.textContent).toContain("Flipkart");
   });
 
+  test("unsupported: tags Beta stores, and only those", () => {
+    const { dom } = createTestDom();
+    const view = renderPopupView(dom, { kind: "unsupported" }, createTestContext().context);
+    const tagged = [...view.querySelectorAll(".site-row")]
+      .filter((row) => row.querySelector(".site-beta") !== null)
+      .map((row) => row.querySelector(".site-name")?.textContent);
+    expect(tagged).toEqual(["Walmart", "Target", "Best Buy", "eBay", "Etsy"]);
+  });
+
   test("failed: shows a retry hint, not the logged reason, and retries", () => {
     const { dom } = createTestDom();
     const { context, clicks } = createTestContext();

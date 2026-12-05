@@ -1,6 +1,7 @@
 import type { CatalogComparisonSummary } from "@picky/catalog";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { actionErrorMessage } from "../format/shopper-error.ts";
 import { useCreateComparison, useSetMembership } from "../hooks/use-comparison-mutations.ts";
 import { PlusIcon } from "./icons.tsx";
 import { NewComparisonForm } from "./new-comparison-form.tsx";
@@ -92,7 +93,7 @@ function NewForProduct({ productId, suggestedName }: { productId: string; sugges
     <NewComparisonForm
       initialName={suggestedName}
       isPending={createComparison.isPending}
-      errorMessage={createComparison.isError ? createComparison.error.message : null}
+      errorMessage={createComparison.isError ? actionErrorMessage("make that comparison") : null}
       onCreate={(name) => createComparison.mutate({ name, productIds: [productId] })}
       onCancel={() => setEditing(false)}
     />

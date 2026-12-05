@@ -2,6 +2,7 @@ import { Link, getRouteApi } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { afterSignInPath, type SignInMode } from "../auth/sign-in-search.ts";
 import { AppBar, BrandLink } from "../components/app-bar.tsx";
+import { signInErrorMessage } from "../format/shopper-error.ts";
 import { usePageTitle } from "../hooks/use-page-title.ts";
 import { useSignIn } from "../hooks/use-session.ts";
 
@@ -70,7 +71,7 @@ export function SignInPage() {
           </label>
           {signIn.isError ? (
             <p className="form-error" role="alert">
-              {signIn.error.message}
+              {signInErrorMessage(signIn.error, mode)}
             </p>
           ) : null}
           <button type="submit" className="primary-button" disabled={signIn.isPending}>

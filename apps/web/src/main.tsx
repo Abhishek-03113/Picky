@@ -5,12 +5,16 @@ import { inject as injectWebAnalytics } from "@vercel/analytics";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createAuthClient } from "./api/auth-client.ts";
+import { createCartsClient } from "./api/carts-client.ts";
+import { createCartSharingClient } from "./api/cart-sharing-client.ts";
 import { createComparisonsClient } from "./api/comparisons-client.ts";
+import { createPricesClient } from "./api/price-queries.ts";
 import { createWindowExtensionBridge } from "./api/extension-bridge.ts";
 import { createProductsClient } from "./api/products-client.ts";
 import { createSessionExpiryHandler } from "./auth/session-expiry.ts";
 import { rememberSignedIn } from "./auth/signed-in-hint.ts";
 import { readAppConfig } from "./config/app-config.ts";
+import { logApiError } from "./format/shopper-error.ts";
 import { createPickyRouter } from "./router.tsx";
 import "@picky/ui-tokens/tokens.css";
 import "@picky/ui-tokens/credit-footer.css";
@@ -29,11 +33,18 @@ const router = createPickyRouter({
   authClient: rememberSignedIn(createAuthClient(fetch.bind(window), ""), window.localStorage),
   productsClient: createProductsClient(fetch.bind(window), ""),
   comparisonsClient: createComparisonsClient(fetch.bind(window), ""),
+  cartsClient: createCartsClient(fetch.bind(window), ""),
+  cartSharingClient: createCartSharingClient(fetch.bind(window), ""),
+  pricesClient: createPricesClient(fetch.bind(window), ""),
   extensionBridge: createWindowExtensionBridge(window, () => crypto.randomUUID()),
   config: readAppConfig(import.meta.env),
   os: detectOperatingSystem(navigator),
 });
-const onApiError = createSessionExpiryHandler(queryClient, router);
+const onSessionError = createSessionExpiryHandler(queryClient, router);
+const onApiError = (error: unknown) => {
+  logApiError(error);
+  onSessionError(error);
+};
 
 // Vercel Web Analytics: privacy-friendly page views, no cookies. It follows client-side route changes on its own,
 // and only reports from a Vercel deployment (in development it logs to the console instead).

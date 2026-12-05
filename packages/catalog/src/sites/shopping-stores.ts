@@ -18,3 +18,12 @@ export function shoppingStores(sites: readonly ShoppingSite[] = SHOPPING_SITES):
   for (const site of sites) byName.set(site.label, [...(byName.get(site.label) ?? []), site]);
   return [...byName].map(([name, storeSites]) => ({ name, sites: storeSites }));
 }
+
+/**
+ * Whether shoppers see the store tagged Beta: every storefront it has is a beta site.
+ *
+ * @example isBetaStore(shoppingStores().find((store) => store.name === "Walmart")!) // true
+ */
+export function isBetaStore(store: ShoppingStore): boolean {
+  return store.sites.every((site) => site.status === "beta");
+}
