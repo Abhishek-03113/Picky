@@ -1,6 +1,7 @@
 import type { CatalogCartSummary } from "@picky/catalog";
 import { useState } from "react";
 import { uniqueComparisonName } from "../comparison/comparison-labels.ts";
+import { actionErrorMessage } from "../format/shopper-error.ts";
 import { DEFAULT_CART_NAME, useAddToCart, type CartTarget } from "../hooks/use-cart-mutations.ts";
 import { CartNameForm } from "./cart-name-form.tsx";
 import { MenuPopover } from "./menu-popover.tsx";
@@ -42,7 +43,7 @@ export function CartChooser({ carts, productIds, placement = "below", triggerCla
           carts.map((cart) => cart.name),
         )}
         isPending={addToCart.isPending}
-        errorMessage={addToCart.isError ? addToCart.error.message : null}
+        errorMessage={addToCart.isError ? actionErrorMessage("add it to your cart") : null}
         onCreate={(name) => add({ newCartName: name }, name)}
         onCancel={() => setNaming(false)}
       />
@@ -61,7 +62,7 @@ export function CartChooser({ carts, productIds, placement = "below", triggerCla
       />
       {addToCart.isError && (
         <p className="form-error" role="alert">
-          {addToCart.error.message}
+          {actionErrorMessage("add it to your cart")}
         </p>
       )}
     </>

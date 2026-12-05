@@ -14,6 +14,7 @@ import { createProductsClient } from "./api/products-client.ts";
 import { createSessionExpiryHandler } from "./auth/session-expiry.ts";
 import { rememberSignedIn } from "./auth/signed-in-hint.ts";
 import { readAppConfig } from "./config/app-config.ts";
+import { logApiError } from "./format/shopper-error.ts";
 import { createPickyRouter } from "./router.tsx";
 import "@picky/ui-tokens/tokens.css";
 import "@picky/ui-tokens/credit-footer.css";
@@ -39,7 +40,11 @@ const router = createPickyRouter({
   config: readAppConfig(import.meta.env),
   os: detectOperatingSystem(navigator),
 });
-const onApiError = createSessionExpiryHandler(queryClient, router);
+const onSessionError = createSessionExpiryHandler(queryClient, router);
+const onApiError = (error: unknown) => {
+  logApiError(error);
+  onSessionError(error);
+};
 
 // Vercel Web Analytics: privacy-friendly page views, no cookies. It follows client-side route changes on its own,
 // and only reports from a Vercel deployment (in development it logs to the console instead).

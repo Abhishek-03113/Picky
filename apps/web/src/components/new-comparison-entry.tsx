@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { actionErrorMessage } from "../format/shopper-error.ts";
 import { useCreateComparison } from "../hooks/use-comparison-mutations.ts";
 import { PlusIcon } from "./icons.tsx";
 import { NewComparisonForm } from "./new-comparison-form.tsx";
@@ -27,7 +28,7 @@ export function NewComparisonEntry({ buttonClassName }: NewComparisonEntryProps)
   return (
     <NewComparisonForm
       isPending={createComparison.isPending}
-      errorMessage={createComparison.isError ? createComparison.error.message : null}
+      errorMessage={createComparison.isError ? actionErrorMessage("make that comparison") : null}
       onCreate={(name) => createComparison.mutate({ name, productIds: [] })}
       onCancel={() => setEditing(false)}
     />

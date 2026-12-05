@@ -7,6 +7,7 @@ import { AppBar, BrandLink, MainNav } from "../components/app-bar.tsx";
 import { CartIndexCard } from "../components/cart-index-card.tsx";
 import { CartNameForm } from "../components/cart-name-form.tsx";
 import { PlusIcon } from "../components/icons.tsx";
+import { actionErrorMessage } from "../format/shopper-error.ts";
 import { useCreateCart } from "../hooks/use-cart-mutations.ts";
 import { usePageTitle } from "../hooks/use-page-title.ts";
 
@@ -49,7 +50,7 @@ function NewCartEntry() {
   return (
     <CartNameForm
       isPending={createCart.isPending}
-      errorMessage={createCart.isError ? createCart.error.message : null}
+      errorMessage={createCart.isError ? actionErrorMessage("make that cart") : null}
       onCreate={(name) => createCart.mutate(name)}
       onCancel={() => setEditing(false)}
     />
