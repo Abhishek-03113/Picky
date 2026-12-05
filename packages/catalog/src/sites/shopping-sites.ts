@@ -6,15 +6,43 @@ interface AmazonStorefront<Domain extends string> {
   /** Bare domain, also the stored source id, e.g. "amazon.in". */
   readonly domain: Domain;
   readonly currency: string;
-  /** ASIN of a real product on this storefront, for the example URL. */
+  /** ASIN of a product on this storefront, for the example URL. */
   readonly exampleAsin: string;
+  /** No captured page from this storefront yet: asked for on first use, like the other beta stores. */
+  readonly beta?: true;
 }
 
+// A product sold on most storefronts under the same ASIN (Sony WH-1000XM5), for the beta storefronts'
+// example URLs.
+const GLOBAL_EXAMPLE_ASIN = "B09XS7JWHH";
+
 // Amazon is one store with a storefront per country. Every storefront shares the name, page reader and
-// product paths, so reading another country is one line here plus its host permission.
+// product paths, so reading another country is one line here. The reader uses element ids, not words, so
+// it reads any language; only India and the US have captured pages, the rest are beta.
 const AMAZON_STOREFRONTS = [
   { domain: "amazon.in", currency: "INR", exampleAsin: "B0FQG1YHYR" },
   { domain: "amazon.com", currency: "USD", exampleAsin: "B08N5WRWNW" },
+  { domain: "amazon.co.uk", currency: "GBP", exampleAsin: GLOBAL_EXAMPLE_ASIN, beta: true },
+  { domain: "amazon.ca", currency: "CAD", exampleAsin: GLOBAL_EXAMPLE_ASIN, beta: true },
+  { domain: "amazon.com.au", currency: "AUD", exampleAsin: GLOBAL_EXAMPLE_ASIN, beta: true },
+  { domain: "amazon.de", currency: "EUR", exampleAsin: GLOBAL_EXAMPLE_ASIN, beta: true },
+  { domain: "amazon.fr", currency: "EUR", exampleAsin: GLOBAL_EXAMPLE_ASIN, beta: true },
+  { domain: "amazon.it", currency: "EUR", exampleAsin: GLOBAL_EXAMPLE_ASIN, beta: true },
+  { domain: "amazon.es", currency: "EUR", exampleAsin: GLOBAL_EXAMPLE_ASIN, beta: true },
+  { domain: "amazon.nl", currency: "EUR", exampleAsin: GLOBAL_EXAMPLE_ASIN, beta: true },
+  { domain: "amazon.com.be", currency: "EUR", exampleAsin: GLOBAL_EXAMPLE_ASIN, beta: true },
+  { domain: "amazon.ie", currency: "EUR", exampleAsin: GLOBAL_EXAMPLE_ASIN, beta: true },
+  { domain: "amazon.se", currency: "SEK", exampleAsin: GLOBAL_EXAMPLE_ASIN, beta: true },
+  { domain: "amazon.pl", currency: "PLN", exampleAsin: GLOBAL_EXAMPLE_ASIN, beta: true },
+  { domain: "amazon.com.tr", currency: "TRY", exampleAsin: GLOBAL_EXAMPLE_ASIN, beta: true },
+  { domain: "amazon.ae", currency: "AED", exampleAsin: GLOBAL_EXAMPLE_ASIN, beta: true },
+  { domain: "amazon.sa", currency: "SAR", exampleAsin: GLOBAL_EXAMPLE_ASIN, beta: true },
+  { domain: "amazon.eg", currency: "EGP", exampleAsin: GLOBAL_EXAMPLE_ASIN, beta: true },
+  { domain: "amazon.co.za", currency: "ZAR", exampleAsin: GLOBAL_EXAMPLE_ASIN, beta: true },
+  { domain: "amazon.sg", currency: "SGD", exampleAsin: GLOBAL_EXAMPLE_ASIN, beta: true },
+  { domain: "amazon.co.jp", currency: "JPY", exampleAsin: GLOBAL_EXAMPLE_ASIN, beta: true },
+  { domain: "amazon.com.mx", currency: "MXN", exampleAsin: GLOBAL_EXAMPLE_ASIN, beta: true },
+  { domain: "amazon.com.br", currency: "BRL", exampleAsin: GLOBAL_EXAMPLE_ASIN, beta: true },
 ] as const satisfies readonly AmazonStorefront<string>[];
 
 function amazonStorefront<Domain extends string>(storefront: AmazonStorefront<Domain>) {
@@ -28,6 +56,7 @@ function amazonStorefront<Domain extends string>(storefront: AmazonStorefront<Do
     productPagesHint: "/dp/… pages",
     exampleUrl: `https://www.${storefront.domain}/dp/${storefront.exampleAsin}`,
     currency: storefront.currency,
+    ...(storefront.beta ? { status: "beta" as const } : {}),
   } as const satisfies ShoppingSite<Domain>;
 }
 

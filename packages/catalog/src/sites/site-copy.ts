@@ -5,6 +5,9 @@ import { siteDomain } from "./site-urls.ts";
 
 // Indian English lists drop the Oxford comma: "Amazon, Croma and Flipkart".
 const LIST_LOCALE = "en-IN";
+// A store with more storefronts than this is named by its first ones and a count, so copy stays one line.
+const MAX_NAMED_DOMAINS = 3;
+const LEAD_DOMAINS = 2;
 
 export type ListJoin = "and" | "or";
 
@@ -41,13 +44,18 @@ export function storeNamesWithDomains(sites: readonly ShoppingSite[] = SHOPPING_
 }
 
 /**
- * The store's name, with its domains when it has more than one storefront.
+ * The store's name, with its domains when it has more than one storefront; past three, the first two
+ * and a count.
  *
- * @example storeNameWithDomains(shoppingStores()[0]) // "Amazon (amazon.in and amazon.com)"
+ * @example storeNameWithDomains(flipkart) // "Flipkart"
+ * @example storeNameWithDomains(amazon) // "Amazon (amazon.in, amazon.com and 22 more country sites)"
  */
 export function storeNameWithDomains(store: ShoppingStore): string {
   if (store.sites.length === 1) return store.name;
-  return `${store.name} (${formatList(store.sites.map(siteDomain), "and")})`;
+  const domains = store.sites.map(siteDomain);
+  if (domains.length <= MAX_NAMED_DOMAINS) return `${store.name} (${formatList(domains, "and")})`;
+  const more = domains.length - LEAD_DOMAINS;
+  return `${store.name} (${domains.slice(0, LEAD_DOMAINS).join(", ")} and ${more} more country sites)`;
 }
 
 /**

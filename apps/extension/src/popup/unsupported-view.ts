@@ -2,6 +2,8 @@ import { isBetaStore, shoppingStores, siteDomain, type ShoppingStore } from "@pi
 import type { Dom } from "./dom.ts";
 import { renderNoticeView } from "./notice-view.ts";
 
+const MAX_LISTED_DOMAINS = 3;
+
 /**
  * "No product on this page" board with the supported stores and a library link.
  *
@@ -33,8 +35,12 @@ function renderSupportedSites(dom: Dom): HTMLElement {
   return dom.el("ul", { className: "sites" }, rows);
 }
 
-// Where to find products: "/p/… pages", or the domains first when the store has several storefronts.
+// Where to find products: "/p/… pages", with the domains first when the store has two or three storefronts
+// and their count past that, so the row stays one line.
 function storeWhere(store: ShoppingStore): string {
   const hint = store.sites[0]?.productPagesHint ?? "";
-  return store.sites.length === 1 ? hint : `${store.sites.map(siteDomain).join(", ")} · ${hint}`;
+  const count = store.sites.length;
+  if (count === 1) return hint;
+  if (count > MAX_LISTED_DOMAINS) return `${count} country sites · ${hint}`;
+  return `${store.sites.map(siteDomain).join(", ")} · ${hint}`;
 }
