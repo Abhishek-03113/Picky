@@ -4,10 +4,10 @@ import type { Money, Rating } from "../../product-snapshot.ts";
 import { schemaOrgAvailabilityLabel } from "./schema-org-availability.ts";
 
 // A hand-written reader instead of a zod schema: this runs in the browser (extension, offscreen parser),
-// where zod would be most of the bundle. Same rules as before: lenient where sites are loose (numbers as
-// strings, brand as text or object, one item or a list), but a field present with the wrong shape
-// rejects the node. Fields added later (identifiers, lowPrice, priceSpecification, hasVariant) are
-// lenient instead, so a stray shape there never rejects a node that used to be read.
+// where zod would be most of the bundle. Lenient where sites are loose (numbers as strings, brand as text
+// or object, one item or a list). Only a node that is not an object or has no @type is rejected: a field
+// with a shape Picky does not expect reads as absent, so one odd field never hides the whole product on a
+// real store page.
 
 interface RawJsonLdOffer {
   price?: number;
@@ -129,12 +129,12 @@ function readRawProduct(node: unknown): RawJsonLdProduct | null {
     const fields = record(node);
     return {
       type: oneOrMany(fields["@type"], text),
-      name: optional(fields.name, text),
-      sku: optional(fields.sku, text),
-      image: optional(fields.image, (value) => oneOrMany(value, imageUrl)),
-      brand: optional(fields.brand, brandName),
-      aggregateRating: optional(fields.aggregateRating, aggregateRating),
-      offers: optional(fields.offers, (value) => oneOrMany(value, offer)),
+      name: lenient(fields.name, (value) => nonEmpty(text(value))),
+      sku: lenient(fields.sku, identifier),
+      image: lenient(fields.image, (value) => manyLenient(value, imageUrl)),
+      brand: lenient(fields.brand, brandName),
+      aggregateRating: lenient(fields.aggregateRating, aggregateRating),
+      offers: lenient(fields.offers, (value) => manyLenient(value, offer)),
       gtin: GTIN_FIELDS.map((field) => lenient(fields[field], identifier)).find((gtin) => gtin !== undefined),
       mpn: lenient(fields.mpn, identifier),
       model: lenient(fields.model, modelName),
@@ -200,6 +200,14 @@ function brandName(value: unknown): string {
   return typeof value === "string" ? value : text(record(value).name);
 }
 
+// Like oneOrMany, but items of the wrong shape are dropped instead of rejecting the list.
+function manyLenient<T>(value: unknown, read: (item: unknown) => T): T[] {
+  return [value].flat().flatMap((item) => {
+    const parsed = lenient(item, read);
+    return parsed === undefined ? [] : [parsed];
+  });
+}
+
 function oneOrMany<T>(value: unknown, read: (item: unknown) => T): T[] {
   return Array.isArray(value) ? value.map(read) : [read(value)];
 }
@@ -242,7 +250,7 @@ function currencyCode(value: unknown): string {
 
 // Prices: a number, a numeric string, or a formatted one such as "1,299.00".
 function price(value: unknown): number {
-  const parsed = Number(value);
+  const parsed = Number(numeric(value));
   if (Number.isFinite(parsed)) return parsed;
   const formatted = typeof value === "string" ? parseAmount(value) : null;
   if (formatted === null) throw new InvalidNode();
@@ -251,7 +259,15 @@ function price(value: unknown): number {
 
 // Like JSON-LD in the wild (and zod's coerce): "84999" and 84999 both count; NaN and Infinity do not.
 function number(value: unknown): number {
-  const parsed = Number(value);
+  const parsed = Number(numeric(value));
   if (!Number.isFinite(parsed)) throw new InvalidNode();
   return parsed;
+}
+
+// Only numbers and non-blank strings are numeric: Number(null), Number("") and Number([]) are all 0, which
+// would turn a missing rating or price into a real zero.
+function numeric(value: unknown): number | string {
+  if (typeof value === "number") return value;
+  if (typeof value === "string" && value.trim() !== "") return value;
+  throw new InvalidNode();
 }

@@ -65,6 +65,31 @@ describe("readJsonLdProduct", () => {
     });
   });
 
+  test("a field with an unexpected shape reads as absent instead of hiding the product", () => {
+    const page = parseHtmlPage(
+      ldScript({
+        "@type": "Product",
+        name: "ASUS Chromebook CM15",
+        sku: 5074872077,
+        brand: { "@type": "Brand", logo: "https://i/logo.png" },
+        image: ["https://i/1.jpg", { "@type": "ImageObject" }],
+        aggregateRating: { ratingValue: null },
+        offers: [
+          { "@type": "Offer", price: { value: 1 } },
+          { price: "219.00", priceCurrency: "USD" },
+        ],
+      }),
+    );
+    expect(readJsonLdProduct(page)).toMatchObject({
+      name: "ASUS Chromebook CM15",
+      sku: "5074872077",
+      brand: null,
+      images: ["https://i/1.jpg"],
+      price: { amount: 219, currency: "USD" },
+      rating: null,
+    });
+  });
+
   test("returns null without a Product block", () => {
     expect(readJsonLdProduct(parseHtmlPage(ldScript({ "@type": "Organization" })))).toBeNull();
     expect(readJsonLdProduct(parseHtmlPage("<p></p>"))).toBeNull();
