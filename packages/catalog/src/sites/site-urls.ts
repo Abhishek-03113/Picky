@@ -58,8 +58,10 @@ export function looksLikeProductLink(url: string, sites: readonly ShoppingSite[]
   const parsed = URL.parse(url);
   if (parsed === null || parsed.protocol !== "https:") return false;
   const site = sites.find((candidate) => siteHosts(candidate).includes(parsed.hostname));
+  if (site === undefined) return false;
+  if (site.productPathRule !== undefined && !site.productPathRule.test(parsed.pathname)) return false;
   const path = `${parsed.pathname}${parsed.search}`;
-  return site?.productPaths.some((pattern) => matchPatternPath(pattern).test(path)) ?? false;
+  return site.productPaths.some((pattern) => matchPatternPath(pattern).test(path));
 }
 
 // A Chrome match-pattern path: "*" matches any run of characters, everything else is literal.

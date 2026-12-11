@@ -25,6 +25,12 @@ export interface ShoppingSite<Source extends string = string, Reader extends str
    * right-click menu and the Alt+click link check; the extractor makes the exact decision.
    */
   readonly productPaths: readonly string[];
+  /**
+   * Stricter product-path rule for stores whose match patterns are too broad to tell products from
+   * categories: Dollar Tree's two-part wildcard path also matches "/holidays/christmas". Tested against the URL's
+   * path in the link check; the right-click menu still uses productPaths.
+   */
+  readonly productPathRule?: RegExp;
   /** What a product URL looks like, for "supported sites" lists, e.g. "/dp/… pages". */
   readonly productPagesHint: string;
   /** A real product URL on this site, shown in error messages. */

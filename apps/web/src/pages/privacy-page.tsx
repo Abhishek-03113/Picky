@@ -13,7 +13,7 @@ import { publicPage } from "../seo/public-pages.ts";
 
 /** Where privacy questions and deletion requests go; also linked from the Chrome Web Store listing. */
 export const PRIVACY_CONTACT_URL = "https://github.com/Abhishek-03113/Picky/issues";
-const LAST_UPDATED = "12 November 2026";
+const LAST_UPDATED = "11 December 2026";
 // "Amazon (amazon.in and amazon.com), Flipkart and the Picky website": exactly where the extension works.
 const STORES_AND_PICKY = formatList([...storeNamesWithDomains(), "the Picky website"], "and");
 // Every company and store name that belongs to someone else: "Amazon and Flipkart".

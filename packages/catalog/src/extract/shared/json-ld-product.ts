@@ -16,6 +16,10 @@ interface RawJsonLdOffer {
   caseQuantity?: number;
 }
 
+interface RawPriceSpecification extends Omit<RawJsonLdOffer, "availability"> {
+  priceType?: string;
+}
+
 interface RawJsonLdProduct {
   type: string[];
   name?: string;
@@ -44,7 +48,7 @@ export interface JsonLdProduct {
   gtin: string | null;
   mpn: string | null;
   model: string | null;
-  /** Units the price covers (`priceSpecification.referenceQuantity.value`), e.g. 6 for a six-pack. */
+  /** Units the price covers (`priceSpecification.referenceQuantity.value`, or `Value`), e.g. 6 for a six-pack. */
   caseQuantity: number | null;
 }
 
@@ -148,9 +152,12 @@ function readRawProduct(node: unknown): RawJsonLdProduct | null {
 }
 
 // An AggregateOffer has lowPrice instead of price; a priceSpecification can carry the price and case size.
+// A struck-through "was" price (Home Depot lists one next to the selling price) is never the price.
 function offer(value: unknown): RawJsonLdOffer {
   const fields = record(value);
-  const specification = lenient(fields.priceSpecification, (present) => oneOrMany(present, priceSpecification))?.[0];
+  const specification = lenient(fields.priceSpecification, (present) => oneOrMany(present, priceSpecification))?.find(
+    (candidate) => !isStrikethroughPrice(candidate.priceType),
+  );
   return {
     price: optional(fields.price, price) ?? lenient(fields.lowPrice, price) ?? specification?.price,
     priceCurrency: optional(fields.priceCurrency, currencyCode) ?? specification?.priceCurrency,
@@ -159,13 +166,29 @@ function offer(value: unknown): RawJsonLdOffer {
   };
 }
 
-function priceSpecification(value: unknown): Omit<RawJsonLdOffer, "availability"> {
+function priceSpecification(value: unknown): RawPriceSpecification {
   const fields = record(value);
   return {
     price: lenient(fields.price, price),
     priceCurrency: lenient(fields.priceCurrency, currencyCode),
-    caseQuantity: lenient(fields.referenceQuantity, (quantity) => number(record(quantity).value)),
+    caseQuantity: lenient(fields.referenceQuantity, referenceQuantity),
+    priceType: lenient(fields.priceType, text),
   };
+}
+
+/**
+ * Whether a priceSpecification's priceType marks the struck-through "was" price.
+ *
+ * @example isStrikethroughPrice("https://schema.org/StrikethroughPrice") // true
+ */
+export function isStrikethroughPrice(priceType: string | undefined): boolean {
+  return priceType?.endsWith("StrikethroughPrice") ?? false;
+}
+
+// schema.org spells it `value`; Dollar Tree writes `Value`, with the number as a string ("30").
+function referenceQuantity(value: unknown): number {
+  const fields = record(value);
+  return number(fields.value ?? fields.Value);
 }
 
 // A variant that does not read is dropped; the group itself still reads.
