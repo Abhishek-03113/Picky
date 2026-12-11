@@ -1,9 +1,14 @@
 import { SHOPPING_SITES, type SiteReader, type SupportedSite } from "../sites/shopping-sites.ts";
+import { createAliExpressExtractor } from "./aliexpress/aliexpress-extractor.ts";
 import { createAmazonExtractor } from "./amazon/amazon-extractor.ts";
 import { createBestBuyExtractor } from "./bestbuy/bestbuy-extractor.ts";
+import { createDollarGeneralExtractor } from "./dollargeneral/dollargeneral-extractor.ts";
+import { createDollarTreeExtractor } from "./dollartree/dollartree-extractor.ts";
 import { createEbayExtractor } from "./ebay/ebay-extractor.ts";
 import { createEtsyExtractor } from "./etsy/etsy-extractor.ts";
 import { createFlipkartExtractor } from "./flipkart/flipkart-extractor.ts";
+import { createHomeDepotExtractor } from "./homedepot/homedepot-extractor.ts";
+import { createLowesExtractor } from "./lowes/lowes-extractor.ts";
 import type { SiteExtractor } from "./site-extractor.ts";
 import { createTargetExtractor } from "./target/target-extractor.ts";
 import { createWalmartExtractor } from "./walmart/walmart-extractor.ts";
@@ -19,6 +24,11 @@ const READERS: Record<SiteReader, (site: SupportedSite) => SiteExtractor> = {
   bestbuy: createBestBuyExtractor,
   ebay: createEbayExtractor,
   etsy: createEtsyExtractor,
+  homedepot: createHomeDepotExtractor,
+  lowes: createLowesExtractor,
+  aliexpress: createAliExpressExtractor,
+  dollartree: createDollarTreeExtractor,
+  dollargeneral: createDollarGeneralExtractor,
 };
 
 /** A reader for every registered storefront, in registry order. Each owns a disjoint set of hosts. */

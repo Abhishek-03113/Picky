@@ -3,6 +3,25 @@
 All notable changes to Picky. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
 follow [Semantic Versioning](https://semver.org/). One version number covers the web app, API and extension.
 
+## [2.5.0] - Unreleased
+
+Five more stores, and the 2.0 beta stores read the way their live pages are written.
+
+### Added
+
+- **New stores (Beta):** Home Depot, Lowe's, AliExpress, Dollar Tree and Dollar General. Each asks for access the first
+  time Picky needs it there; Amazon and Flipkart work as before.
+- **AliExpress** prices keep the currency the page shows, never an assumed one.
+- **Dollar Tree** case packs show the price per unit, "Case of 24" and the case price.
+
+### Fixed
+
+- Walmart, Target, Best Buy, eBay and Etsy now read their price, details, highlights, brand, rating and photos from how
+  each store writes its pages today, including Walmart and Target pages reached by clicking from another product.
+- Best Buy: discontinued and refurbished items read their name, links with a variant's SKU save as the product page, and
+  visitors outside the US are told to choose the US site.
+- Search results show the whole description of Picky's public pages again.
+
 ## [2.0.0] - Unreleased
 
 Picky goes from "understand and compare" to "decide and buy": carts you can share, a checkout handoff to each store,

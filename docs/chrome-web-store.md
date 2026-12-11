@@ -53,7 +53,8 @@ products, the right-click "Save to Picky" menu, and the web app's product or com
 
 > Picky shows every detail of a product on one clean page, without the offers and ads, and helps you
 > compare, group and buy the products on your shortlist. It works on Amazon and Flipkart, and on Walmart,
-> Target, Best Buy, eBay, Etsy and Amazon's other country sites (Beta).
+> Target, Best Buy, eBay, Etsy, Home Depot, Lowe's, AliExpress, Dollar Tree, Dollar General and Amazon's other
+> country sites (Beta).
 >
 > • See every detail: click the Picky button (or press Alt+Shift+S) on any product page. Full specs, in
 > clear sections you can search. No account needed.
@@ -74,7 +75,7 @@ products, the right-click "Save to Picky" menu, and the web app's product or com
 > • Saved on any device: your products and comparisons live in your free Picky account.
 >
 > Picky works only on Amazon (amazon.in, amazon.com and 21 more country sites), Flipkart, Walmart, Target,
-> Best Buy, eBay, Etsy and the Picky website. It looks at a page only when you ask, shows no ads and sells nothing. Picky is
+> Best Buy, eBay, Etsy, Home Depot, Lowe's, AliExpress, Dollar Tree, Dollar General and the Picky website. It looks at a page only when you ask, shows no ads and sells nothing. Picky is
 > not affiliated with any of these stores.
 
 ## 3. Privacy practices tab
@@ -82,7 +83,7 @@ products, the right-click "Save to Picky" menu, and the web app's product or com
 **Single purpose:**
 
 > Picky shows every detail of a product page on Amazon (amazon.in, amazon.com and 21 more country sites),
-> Flipkart, Walmart, Target, Best Buy, eBay and Etsy on one clean page, which the user can save to their Picky account, compare and collect in carts.
+> Flipkart, Walmart, Target, Best Buy, eBay, Etsy, Home Depot, Lowe's, AliExpress, Dollar Tree and Dollar General on one clean page, which the user can save to their Picky account, compare and collect in carts.
 
 **Permission justifications** (the same text as `PERMISSION_JUSTIFICATIONS`):
 
@@ -91,9 +92,9 @@ products, the right-click "Save to Picky" menu, and the web app's product or com
 | `activeTab`        | Reads the product page in the current tab only when the user clicks the toolbar button, presses the shortcut or uses the context menu.             |
 | `scripting`        | Injects the Picky panel and the page reader into that tab, after one of those user actions, to show the product's details.                         |
 | `storage`          | Keeps a few preferences on the device, such as the comparison the user picked last.                                                                 |
-| `contextMenus`     | Adds "Save to Picky" and "See details" to the right-click menu on Amazon (amazon.in, amazon.com and 21 more country sites), Flipkart, Walmart, Target, Best Buy, eBay and Etsy. |
+| `contextMenus`     | Adds "Save to Picky" and "See details" to the right-click menu on Amazon (amazon.in, amazon.com and 21 more country sites), Flipkart, Walmart, Target, Best Buy, eBay, Etsy, Home Depot, Lowe's, AliExpress, Dollar Tree and Dollar General. |
 | `offscreen`        | Parses a product page downloaded from a link (Alt+click or right-click) in an offscreen document, because the service worker has no DOM.           |
-| Optional host permissions | walmart.com, target.com, bestbuy.com, ebay.com, etsy.com and Amazon's other country sites: amazon.co.uk, amazon.ca, amazon.com.au, amazon.de, amazon.fr, amazon.it, amazon.es, amazon.nl, amazon.com.be, amazon.ie, amazon.se, amazon.pl, amazon.com.tr, amazon.ae, amazon.sa, amazon.eg, amazon.co.za, amazon.sg, amazon.co.jp, amazon.com.mx and amazon.com.br (the Beta stores). Not granted at install. Requested the first time Picky needs to download one of that store's product links in the background, such as saving from a link or the Save button. Saving the page the user has open works without it. |
+| Optional host permissions | walmart.com, target.com, bestbuy.com, ebay.com, etsy.com, homedepot.com, lowes.com, aliexpress.com, dollartree.com, dollargeneral.com and Amazon's other country sites: amazon.co.uk, amazon.ca, amazon.com.au, amazon.de, amazon.fr, amazon.it, amazon.es, amazon.nl, amazon.com.be, amazon.ie, amazon.se, amazon.pl, amazon.com.tr, amazon.ae, amazon.sa, amazon.eg, amazon.co.za, amazon.sg, amazon.co.jp, amazon.com.mx and amazon.com.br (the Beta stores). Not granted at install. Requested the first time Picky needs to download one of that store's product links in the background, such as saving from a link or the Save button. Saving the page the user has open works without it. |
 | Host permissions   | amazon.in, amazon.com and flipkart.com: download a product link the user Alt+clicked or right-clicked, in their browser. The Picky web domain: save products to the user's account and read their comparisons. |
 | Content scripts    | On amazon.in, amazon.com and flipkart.com, a small listener that only reacts to Alt+click on a product link. On the Picky web domain, a bridge so the web app's "paste a link" field can ask the extension to read that link. |
 
