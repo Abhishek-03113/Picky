@@ -8,6 +8,7 @@ import { namedSource, type LayeredFields, type LayeredSource } from "../shared/l
 
 const INITIAL_DATA = ["props", "pageProps", "initialData", "data"] as const;
 const LIST_ITEM = /<li\b[^>]*>([\s\S]*?)<\/li>/gi;
+const DESCRIPTIONS = ["shortDescription", "longDescription"] as const;
 
 /**
  * Walmart's page state (`__NEXT_DATA__`) under `props.pageProps.initialData.data`, when it is for the item
@@ -94,15 +95,17 @@ function walmartSpec(entry: unknown): Spec | null {
 }
 
 /**
- * The bullet points of Walmart's short description (HTML `<li>` items in page state); [] when it has none.
+ * The bullet points of Walmart's description (HTML `<li>` items in page state): from the short description,
+ * else the long one (the short one is a plain paragraph on many items); [] when neither has any.
  *
  * @example readWalmartHighlights(page, ref) // [{ heading: null, text: "4K Ultra HD resolution" }]
  */
 export function readWalmartHighlights(page: PageNode, ref: ProductUrlRef): Highlight[] {
-  const html = jsonText(jsonAt(walmartInitialData(page, ref.productId), ["idml", "shortDescription"]));
-  if (html === undefined) return [];
-  return [...html.matchAll(LIST_ITEM)]
-    .map((match) => htmlToText(match[1] ?? ""))
-    .filter((text) => text !== "")
-    .map((text) => ({ heading: null, text }));
+  const idml = jsonAt(walmartInitialData(page, ref.productId), ["idml"]);
+  const lists = DESCRIPTIONS.map((field) => listItems(jsonText(jsonAt(idml, [field])) ?? ""));
+  return (lists.find((items) => items.length > 0) ?? []).map((text) => ({ heading: null, text }));
+}
+
+function listItems(html: string): string[] {
+  return [...html.matchAll(LIST_ITEM)].map((match) => htmlToText(match[1] ?? "")).filter((text) => text !== "");
 }

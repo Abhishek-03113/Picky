@@ -40,6 +40,19 @@ function shownPrice(page: PageNode, selectors: readonly string[], currency: stri
   return (text === null ? null : parseMoney(text, currency)) ?? undefined;
 }
 
+// The product name block, the only place a discontinued item's page names it (no JSON-LD, h1 or og:title).
+const NAME_SELECTORS = ["div.font-500.text-5.leading-5.text-default"] as const;
+const COUNTRY_PICKER_TITLE = /select your country/i;
+
+/**
+ * The product name as the page renders it, last: a discontinued item's page states it nowhere else.
+ *
+ * @example bestBuyNameSource(page, ref) // { title: "Sony 55\" Class BRAVIA 7 4K TV" }
+ */
+export const bestBuyNameSource: LayeredSource = namedSource("bestbuy-name", (page) => ({
+  title: firstText(page, NAME_SELECTORS) ?? undefined,
+}));
+
 /**
  * Best Buy product pages.
  *
@@ -48,9 +61,12 @@ function shownPrice(page: PageNode, selectors: readonly string[], currency: stri
 export function createBestBuyExtractor(site: SupportedSite): SiteExtractor {
   return createLayeredExtractor(site, {
     parseProductUrl: parseBestBuyProductUrl,
-    sources: [jsonLdSource, bestBuyPriceSource(site.currency), metaSource],
+    sources: [jsonLdSource, bestBuyPriceSource(site.currency), metaSource, bestBuyNameSource],
     readSpecGroups: extractBestBuySpecGroups,
     // Visitors outside the US get a country picker instead of the product.
-    noProductMessage: storeRegionMessage(site.label, "US", "United States"),
+    noProductMessage: (page) =>
+      COUNTRY_PICKER_TITLE.test(firstText(page, ["title"]) ?? "")
+        ? storeRegionMessage(site.label, "US", "United States")
+        : null,
   });
 }
