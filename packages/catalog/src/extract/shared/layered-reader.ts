@@ -56,6 +56,11 @@ export interface LayeredSiteRules {
   readHighlights?(page: PageNode, ref: ProductUrlRef): Highlight[];
   /** The selected variant, e.g. "Black, 256 GB". Without one, the snapshot has none. */
   readVariant?(page: PageNode, ref: ProductUrlRef): string | null;
+  /**
+   * Shopper-facing reason when no source gives a title, for a store with a known cause (e.g. a country
+   * picker). Without one, the reason names the product id for logs.
+   */
+  noProductMessage?: string;
 }
 
 const LAYERED_FIELDS: readonly LayeredField[] = [
@@ -183,7 +188,8 @@ export function extractLayeredProduct(
   const title = fields.title;
   if (title === undefined) {
     throw new ProductPageError(
-      `${site.label} page for ${ref.productId} has no product title in any source; expected a product detail page`,
+      rules.noProductMessage ??
+        `${site.label} page for ${ref.productId} has no product title in any source; expected a product detail page`,
     );
   }
   const specGroups = rules.readSpecGroups?.(page, ref) ?? [];

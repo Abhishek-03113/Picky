@@ -16,10 +16,11 @@ const NOT_ITEM_SPECIFIC = ["shipping", "deliverto", "delivery", "returns", "paym
   .map((name) => `:not(.ux-labels-values--${name})`)
   .join("");
 
-// One label/value pair. A layout row (`.ux-layout-section-evo__item`) holds two pairs side by side, so pairs
-// are read one by one.
+// One label/value pair: a column of eBay's current two-column layout (`.ux-layout-section-evo__col`), or a
+// `.ux-labels-values` pair in older layouts. A layout row holds two pairs side by side, so pairs are read
+// one by one; a pair matched both ways is kept once.
 const ITEM_SPECIFIC_PAIRS = {
-  row: `.ux-labels-values${NOT_ITEM_SPECIFIC}`,
+  row: `.ux-layout-section-evo__col, .ux-labels-values${NOT_ITEM_SPECIFIC}`,
   label: ".ux-labels-values__labels",
   value: ".ux-labels-values__values",
 } as const;

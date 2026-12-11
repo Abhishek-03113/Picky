@@ -1,3 +1,4 @@
+import { isStoreRegionMessage } from "@picky/catalog/sites";
 import { SIGN_IN_REQUIRED_MESSAGE } from "./sign-in-required.ts";
 
 const NO_STORE_ACCESS_PREFIX = "Picky is off on ";
@@ -16,12 +17,14 @@ export function noStoreAccessMessage(storeLabel: string): string {
 export const RETRY_HINT = "Reload the page, then try again.";
 
 /**
- * The line a shopper reads under a failure. The sign-in prompt and the store-access notice are already
- * written for them, so they pass through; any other reason (an HTTP status, a parser message) becomes the retry hint.
+ * The line a shopper reads under a failure. The sign-in prompt, the store-access notice and the store
+ * country notice are already written for them, so they pass through; any other reason (an HTTP status, a
+ * parser message) becomes the retry hint.
  *
  * @example failureHint("Picky API POST /api/products failed: HTTP 500") // "Reload the page, then try again."
  */
 export function failureHint(reason: string): string {
-  const forShoppers = reason === SIGN_IN_REQUIRED_MESSAGE || reason.startsWith(NO_STORE_ACCESS_PREFIX);
+  const forShoppers =
+    reason === SIGN_IN_REQUIRED_MESSAGE || reason.startsWith(NO_STORE_ACCESS_PREFIX) || isStoreRegionMessage(reason);
   return forShoppers ? reason : RETRY_HINT;
 }
