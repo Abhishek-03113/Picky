@@ -1,11 +1,27 @@
-import type { PageNode } from "../../page/page-node.ts";
+import { findFirst, type PageNode } from "../../page/page-node.ts";
 import type { SpecGroup } from "../../product-snapshot.ts";
 import { readSpecRows } from "../shared/spec-sections.ts";
 
-const ITEM_SPECIFICS_ROWS = {
-  row: ".ux-layout-section-evo__item, .ux-labels-values",
-  label: ".ux-labels-values__labels, .ux-labels-values__labels-content",
-  value: ".ux-labels-values__values, .ux-labels-values__values-content",
+// The "Item specifics" section across eBay's layouts, newest first.
+const ITEM_SPECIFICS_SECTIONS = [
+  '[data-testid="x-about-this-item"]',
+  ".x-about-this-item",
+  ".ux-layout-section--features",
+  "#viTabs_0_is",
+] as const;
+
+// Shipping, delivery, returns and payments use the same label/value markup as item specifics; outside a
+// known item-specifics section these modifiers keep them out.
+const NOT_ITEM_SPECIFIC = ["shipping", "deliverto", "delivery", "returns", "payments", "locatedin"]
+  .map((name) => `:not(.ux-labels-values--${name})`)
+  .join("");
+
+// One label/value pair. A layout row (`.ux-layout-section-evo__item`) holds two pairs side by side, so pairs
+// are read one by one.
+const ITEM_SPECIFIC_PAIRS = {
+  row: `.ux-labels-values${NOT_ITEM_SPECIFIC}`,
+  label: ".ux-labels-values__labels",
+  value: ".ux-labels-values__values",
 } as const;
 
 /**
@@ -14,7 +30,10 @@ const ITEM_SPECIFICS_ROWS = {
  * @example extractEbaySpecGroups(page) // [{ title: "Item specifics", specs: [{ label: "Brand", value: "Apple" }] }]
  */
 export function extractEbaySpecGroups(page: PageNode): SpecGroup[] {
+  const section = ITEM_SPECIFICS_SECTIONS.map((selector) => findFirst(page, selector)).find((node) => node !== null);
   const seen = new Set<string>();
-  const specs = readSpecRows(page, ITEM_SPECIFICS_ROWS).filter((spec) => !seen.has(spec.label) && seen.add(spec.label));
+  const specs = readSpecRows(section ?? page, ITEM_SPECIFIC_PAIRS).filter(
+    (spec) => !seen.has(spec.label) && seen.add(spec.label),
+  );
   return specs.length === 0 ? [] : [{ title: "Item specifics", specs }];
 }

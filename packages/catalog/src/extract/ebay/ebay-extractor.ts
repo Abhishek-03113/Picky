@@ -1,7 +1,13 @@
 import { parseMoney } from "../../money/parse-money.ts";
 import { firstText, type PageNode } from "../../page/page-node.ts";
 import type { SupportedSite } from "../../sites/shopping-sites.ts";
-import { createLayeredExtractor, jsonLdSource, metaSource, namedSource } from "../shared/layered-reader.ts";
+import {
+  createLayeredExtractor,
+  jsonLdSource,
+  metaSource,
+  namedSource,
+  type LayeredSource,
+} from "../shared/layered-reader.ts";
 import type { SiteExtractor } from "../site-extractor.ts";
 import { extractEbaySpecGroups } from "./ebay-specs.ts";
 import { parseEbayProductUrl } from "./ebay-url.ts";
@@ -27,13 +33,20 @@ const listingStateSource = namedSource("ebay-listing-state", (page) => {
   return availability === null ? null : { availability };
 });
 
-const ebayWidgetsSource = namedSource("ebay-widgets", (page) => {
-  const priceText = firstText(page, [".x-price-primary"]);
-  return {
-    title: firstText(page, ["h1.x-item-title__mainTitle"]) ?? undefined,
-    price: (priceText === null ? null : parseMoney(priceText, "USD")) ?? undefined,
-  };
-});
+/**
+ * Title and price as eBay renders them; `currency` is used for a price without a symbol or code.
+ *
+ * @example ebayWidgetsSource("USD")(page, ref) // { title: "Apple iPhone 13", price: { amount: 349.99, currency: "USD" } }
+ */
+export function ebayWidgetsSource(currency: string): LayeredSource {
+  return namedSource("ebay-widgets", (page) => {
+    const priceText = firstText(page, [".x-price-primary"]);
+    return {
+      title: firstText(page, ["h1.x-item-title__mainTitle"]) ?? undefined,
+      price: (priceText === null ? null : parseMoney(priceText, currency)) ?? undefined,
+    };
+  });
+}
 
 /**
  * eBay listing pages.
@@ -43,7 +56,7 @@ const ebayWidgetsSource = namedSource("ebay-widgets", (page) => {
 export function createEbayExtractor(site: SupportedSite): SiteExtractor {
   return createLayeredExtractor(site, {
     parseProductUrl: parseEbayProductUrl,
-    sources: [listingStateSource, jsonLdSource, ebayWidgetsSource, metaSource],
+    sources: [listingStateSource, jsonLdSource, ebayWidgetsSource(site.currency), metaSource],
     readSpecGroups: extractEbaySpecGroups,
   });
 }

@@ -5,15 +5,16 @@ import { readWalmartHighlights, readWalmartSpecGroups, walmartNextDataSource } f
 import { parseWalmartProductUrl } from "./walmart-url.ts";
 
 /**
- * Walmart's reading rules: JSON-LD first, then its `__NEXT_DATA__` page state (which also carries the
- * was price, specs and short-description bullets), then meta tags.
+ * Walmart's reading rules: its `__NEXT_DATA__` page state first (the whole image gallery, the was price,
+ * specs and short-description bullets; used only when it is for the item in the URL), then JSON-LD (which
+ * lists one image), then meta tags.
  *
  * @example walmartRules(shoppingSite("walmart.com")).sources.length // 3
  */
 export function walmartRules(site: SupportedSite): LayeredSiteRules {
   return {
     parseProductUrl: parseWalmartProductUrl,
-    sources: [jsonLdSource, walmartNextDataSource(site.currency), metaSource],
+    sources: [walmartNextDataSource(site.currency), jsonLdSource, metaSource],
     readSpecGroups: readWalmartSpecGroups,
     readHighlights: readWalmartHighlights,
   };

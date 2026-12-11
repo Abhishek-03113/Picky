@@ -24,19 +24,26 @@ export function fullSizeEtsyImage(url: string): string {
 }
 
 function withFullSizeImages(source: LayeredSource): LayeredSource {
-  return namedSource(source.sourceName ?? "source", (page) => {
-    const fields = source(page);
+  return namedSource(source.sourceName ?? "source", (page, ref) => {
+    const fields = source(page, ref);
     return fields?.images === undefined ? fields : { ...fields, images: fields.images.map(fullSizeEtsyImage) };
   });
 }
 
-const etsyWidgetsSource = namedSource("etsy-widgets", (page) => {
-  const priceText = firstText(page, ['[data-buy-box-region="price"] p', ".wt-text-title-larger"]);
-  return {
-    title: firstText(page, ['h1[data-buy-box-listing-title="true"]']) ?? undefined,
-    price: (priceText === null ? null : parseMoney(priceText, "USD")) ?? undefined,
-  };
-});
+/**
+ * Title and price as Etsy renders them; `currency` is used for a price without a symbol.
+ *
+ * @example etsyWidgetsSource("USD")(page, ref) // { title: "Handmade mug", price: { amount: 24, currency: "USD" } }
+ */
+export function etsyWidgetsSource(currency: string): LayeredSource {
+  return namedSource("etsy-widgets", (page) => {
+    const priceText = firstText(page, ['[data-buy-box-region="price"] p', ".wt-text-title-larger"]);
+    return {
+      title: firstText(page, ['h1[data-buy-box-listing-title="true"]']) ?? undefined,
+      price: (priceText === null ? null : parseMoney(priceText, currency)) ?? undefined,
+    };
+  });
+}
 
 /**
  * The "Highlights" list items, when the listing has them.
@@ -59,7 +66,7 @@ export function readEtsyHighlights(page: PageNode): Highlight[] {
 export function createEtsyExtractor(site: SupportedSite): SiteExtractor {
   return createLayeredExtractor(site, {
     parseProductUrl: parseEtsyProductUrl,
-    sources: [withFullSizeImages(jsonLdSource), etsyWidgetsSource, withFullSizeImages(metaSource)],
+    sources: [withFullSizeImages(jsonLdSource), etsyWidgetsSource(site.currency), withFullSizeImages(metaSource)],
     readHighlights: readEtsyHighlights,
   });
 }
