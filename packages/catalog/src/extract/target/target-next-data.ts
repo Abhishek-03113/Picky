@@ -11,6 +11,7 @@ const LAYOUT_QUERY_PREFIX = "platform/domain-cdui-orchestrations/fetch-cdui-layo
 const PRODUCT_IN_MODULE = ["module_data", "data", "product"] as const;
 const LABEL_END = /<\/b>/i;
 const TRAILING_COLON = /\s*:\s*$/;
+const GTIN_DIGITS = /^\d{8,14}$/;
 
 /**
  * The product in Target's page state (`__NEXT_DATA__`): the layout query's data-source module that carries
@@ -35,9 +36,9 @@ export function targetProductState(page: PageNode, tcin: string): unknown {
 }
 
 /**
- * Brand, rating and the image gallery from Target's page state (it has no availability).
+ * Brand, barcode, rating and the image gallery from Target's page state (it has no availability).
  *
- * @example targetStateSource(page, ref) // { brand: "Apple", rating: { average: 4.6, count: 1284 }, images: ["https://…"] }
+ * @example targetStateSource(page, ref) // { brand: "Apple", gtin: "194253397199", rating: { average: 4.6, count: 1284 }, images: ["https://…"] }
  */
 export const targetStateSource: LayeredSource = namedSource("target-next-data", (page, ref) => {
   const product = targetProductState(page, ref.productId);
@@ -53,6 +54,7 @@ function targetProductFields(product: unknown): Partial<LayeredFields> {
     .filter((url): url is string => url !== undefined);
   return {
     brand: jsonText(jsonAt(product, ["item", "primary_brand", "name"])),
+    gtin: barcode(jsonAt(product, ["item", "primary_barcode"])),
     rating: average === undefined ? undefined : { average, count: jsonNumber(jsonAt(rating, ["count"])) ?? 0 },
     images,
   };
@@ -85,6 +87,12 @@ export function readTargetHighlights(page: PageNode, ref: ProductUrlRef): Highli
 
 function targetDescription(page: PageNode, ref: ProductUrlRef): unknown {
   return jsonAt(targetProductState(page, ref.productId), ["item", "product_description"]);
+}
+
+// A GTIN is 8 to 14 digits; anything else in the barcode field is not one.
+function barcode(value: unknown): string | undefined {
+  const code = typeof value === "number" && Number.isSafeInteger(value) ? String(value) : jsonText(value);
+  return code !== undefined && GTIN_DIGITS.test(code) ? code : undefined;
 }
 
 // The query key is an array whose first entry names the query; accept a plain string too.
