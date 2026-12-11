@@ -2,9 +2,10 @@ import type { ShoppingSite } from "../../sites/shopping-site.ts";
 import { siteHosts } from "../../sites/site-urls.ts";
 import { parseUrlOnHosts } from "../shared/parse-site-url.ts";
 
-// /site/<slug>/<sku>.p?skuId=<sku>, /site/<sku>.p, and the newer /product/<slug>/<code>.
+// /site/<slug>/<sku>.p?skuId=<sku>, /site/<sku>.p, and the newer /product/<slug>/<code>, which links
+// to one variant as /product/<slug>/<code>/sku/<sku>.
 const SITE_PATH = /\/(\d+)\.p\/?$/i;
-const PRODUCT_PATH = /^\/product\/[^/]+\/([A-Za-z0-9]+)\/?$/;
+const PRODUCT_PATH = /^(\/product\/[^/]+\/([A-Za-z0-9]+))(\/sku\/\d+)?\/?$/;
 
 /** Best Buy's ProductUrlRef: the id is the SKU, or the product code on /product/ pages. */
 export interface BestBuyProductRef {
@@ -21,8 +22,11 @@ export interface BestBuyProductRef {
 export function parseBestBuyProductUrl(pageUrl: string, site: ShoppingSite): BestBuyProductRef | null {
   const url = parseUrlOnHosts(pageUrl, new Set(siteHosts(site)));
   if (url === null) return null;
-  const productCode = PRODUCT_PATH.exec(url.pathname)?.[1];
-  if (productCode !== undefined) return { productId: productCode, canonicalUrl: `https://${site.host}${url.pathname}` };
+  const product = PRODUCT_PATH.exec(url.pathname);
+  if (product !== null) {
+    const [, productPath, productCode = "", skuPath = ""] = product;
+    return { productId: productCode, canonicalUrl: `https://${site.host}${productPath}${skuPath}` };
+  }
   const sku = SITE_PATH.exec(url.pathname)?.[1] ?? skuParam(url);
   if (!url.pathname.startsWith("/site/") || sku === undefined) return null;
   return { productId: sku, canonicalUrl: `https://${site.host}/site/${sku}.p?skuId=${sku}` };

@@ -134,7 +134,8 @@ const SITE_LIST = [
     brand: "Etsy",
     reader: "etsy",
     host: "www.etsy.com",
-    productPaths: ["/listing/*"],
+    // Regional pages put a locale first: /in-en/listing/…, /uk/listing/….
+    productPaths: ["/listing/*", "/*/listing/*"],
     productPagesHint: "/listing/… pages",
     exampleUrl: "https://www.etsy.com/listing/1234567890",
     currency: "USD",

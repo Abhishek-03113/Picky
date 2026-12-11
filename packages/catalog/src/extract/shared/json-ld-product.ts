@@ -49,6 +49,7 @@ export interface JsonLdProduct {
 }
 
 const GTIN_FIELDS = ["gtin", "gtin13", "gtin14", "gtin12", "gtin8"] as const;
+const GTIN_DIGITS = /^\d{8,14}$/;
 
 /**
  * Finds the schema.org Product in the page's JSON-LD blocks (top-level, array or @graph). A Product node
@@ -135,7 +136,7 @@ function readRawProduct(node: unknown): RawJsonLdProduct | null {
       brand: lenient(fields.brand, brandName),
       aggregateRating: lenient(fields.aggregateRating, aggregateRating),
       offers: lenient(fields.offers, (value) => manyLenient(value, offer)),
-      gtin: GTIN_FIELDS.map((field) => lenient(fields[field], identifier)).find((gtin) => gtin !== undefined),
+      gtin: GTIN_FIELDS.map((field) => lenient(fields[field], gtin)).find((code) => code !== undefined),
       mpn: lenient(fields.mpn, identifier),
       model: lenient(fields.model, modelName),
       variants: lenient(fields.hasVariant, variants),
@@ -172,15 +173,23 @@ function variants(value: unknown): RawJsonLdProduct[] {
   return oneOrMany(value, readRawProduct).filter((variant) => variant !== null);
 }
 
-// Images come as URLs or as ImageObjects ({ url } or { contentUrl }).
+// Images come as URLs or as ImageObjects ({ url }, { contentUrl }, or Etsy's { contentURL }).
 function imageUrl(value: unknown): string {
   if (typeof value === "string") return value;
   const fields = record(value);
-  return text(fields.url ?? fields.contentUrl);
+  return text(fields.url ?? fields.contentUrl ?? fields.contentURL);
 }
 
 function modelName(value: unknown): string {
   return nonEmpty(typeof value === "string" ? value : text(record(value).name));
+}
+
+// A GTIN is 8 to 14 digits. Stores without one fill the field anyway (Etsy writes "n/a"), which must read
+// as absent rather than as a barcode.
+function gtin(value: unknown): string {
+  const code = identifier(value);
+  if (!GTIN_DIGITS.test(code)) throw new InvalidNode();
+  return code;
 }
 
 // GTINs are sometimes written as JSON numbers; keep them as the digits they are.

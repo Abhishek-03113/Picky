@@ -29,10 +29,14 @@ export type LayeredField = keyof LayeredFields;
 
 /**
  * One place a page states product fields (JSON-LD, meta tags, a store's own widgets). Returns the fields
- * it found; null, missing, blank and empty-list values all mean "not here". `sourceName` labels it in
- * provenance; without one the function's own name is used.
+ * it found; null, missing, blank and empty-list values all mean "not here". `ref` is the product the URL
+ * names, so a source holding page state can tell when that state is for another product (a single-page
+ * store keeps its first product's state after in-site navigation). `sourceName` labels it in provenance;
+ * without one the function's own name is used.
  */
-export type LayeredSource = ((page: PageNode) => Partial<LayeredFields> | null) & { readonly sourceName?: string };
+export type LayeredSource = ((page: PageNode, ref: ProductUrlRef) => Partial<LayeredFields> | null) & {
+  readonly sourceName?: string;
+};
 
 /** The fields read from a page, and which source supplied each. */
 export interface LayeredRead {
@@ -46,12 +50,12 @@ export interface LayeredSiteRules {
   parseProductUrl(pageUrl: string, site: SupportedSite): ProductUrlRef | null;
   /** Most trusted first; each field comes from the first source that has it. */
   sources: readonly LayeredSource[];
-  /** Spec tables from the rendered page. Without one, the snapshot has no specs. */
-  readSpecGroups?(page: PageNode): SpecGroup[];
+  /** Spec tables from the page. Without one, the snapshot has no specs. */
+  readSpecGroups?(page: PageNode, ref: ProductUrlRef): SpecGroup[];
   /** "About this item" style bullet points. Without one, the snapshot has none. */
-  readHighlights?(page: PageNode): Highlight[];
+  readHighlights?(page: PageNode, ref: ProductUrlRef): Highlight[];
   /** The selected variant, e.g. "Black, 256 GB". Without one, the snapshot has none. */
-  readVariant?(page: PageNode): string | null;
+  readVariant?(page: PageNode, ref: ProductUrlRef): string | null;
 }
 
 const LAYERED_FIELDS: readonly LayeredField[] = [
@@ -73,8 +77,11 @@ const LAYERED_FIELDS: readonly LayeredField[] = [
  *
  * @example namedSource("store-widgets", (page) => ({ title: firstText(page, ["h1"]) ?? undefined }))
  */
-export function namedSource(name: string, read: (page: PageNode) => Partial<LayeredFields> | null): LayeredSource {
-  return Object.assign((page: PageNode) => read(page), { sourceName: name });
+export function namedSource(
+  name: string,
+  read: (page: PageNode, ref: ProductUrlRef) => Partial<LayeredFields> | null,
+): LayeredSource {
+  return Object.assign((page: PageNode, ref: ProductUrlRef) => read(page, ref), { sourceName: name });
 }
 
 /** The page's schema.org Product JSON-LD. No list price: JSON-LD offers carry only the selling price. */
@@ -121,10 +128,13 @@ export const microdataSource: LayeredSource = namedSource("microdata", (page) =>
  * Reads every source once and takes each field from the first source with a non-empty value, noting
  * which source that was.
  *
- * @example readLayeredFields(page, [jsonLdSource, metaSource]).provenance // { title: "json-ld", images: "meta" }
+ * @example readLayeredFields(page, [jsonLdSource, metaSource], ref).provenance // { title: "json-ld", images: "meta" }
  */
-export function readLayeredFields(page: PageNode, sources: readonly LayeredSource[]): LayeredRead {
-  const reads = sources.map((source, index) => ({ name: sourceLabel(source, index), fields: source(page) ?? {} }));
+export function readLayeredFields(page: PageNode, sources: readonly LayeredSource[], ref: ProductUrlRef): LayeredRead {
+  const reads = sources.map((source, index) => ({
+    name: sourceLabel(source, index),
+    fields: source(page, ref) ?? {},
+  }));
   const fields: Record<string, unknown> = {};
   const provenance: Partial<Record<LayeredField, string>> = {};
   for (const field of LAYERED_FIELDS) {
@@ -169,14 +179,14 @@ export function extractLayeredProduct(
   site: SupportedSite,
   rules: LayeredSiteRules,
 ): ProductSnapshot {
-  const { fields } = readLayeredFields(page, rules.sources);
+  const { fields } = readLayeredFields(page, rules.sources, ref);
   const title = fields.title;
   if (title === undefined) {
     throw new ProductPageError(
       `${site.label} page for ${ref.productId} has no product title in any source; expected a product detail page`,
     );
   }
-  const specGroups = rules.readSpecGroups?.(page) ?? [];
+  const specGroups = rules.readSpecGroups?.(page, ref) ?? [];
   return {
     source: site.source,
     externalId: fields.sku ?? ref.productId,
@@ -189,11 +199,11 @@ export function extractLayeredProduct(
     availability: fields.availability ?? null,
     rating: fields.rating ?? null,
     images: fields.images ?? [],
-    highlights: rules.readHighlights?.(page) ?? [],
+    highlights: rules.readHighlights?.(page, ref) ?? [],
     specGroups,
     sizeCharts: [],
     colorOptions: [],
-    variant: rules.readVariant?.(page) ?? null,
+    variant: rules.readVariant?.(page, ref) ?? null,
     identifiers: { gtin: fields.gtin ?? null, mpn: fields.mpn ?? null, model: fields.model ?? null },
     capturedAt: capturedAt.toISOString(),
   };

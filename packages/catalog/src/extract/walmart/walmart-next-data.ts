@@ -1,6 +1,7 @@
 import type { PageNode } from "../../page/page-node.ts";
 import type { Highlight, Money, Spec, SpecGroup } from "../../product-snapshot.ts";
 import { readEmbeddedJson } from "../shared/embedded-json.ts";
+import type { ProductUrlRef } from "../shared/json-ld-extractor.ts";
 import { jsonAt, jsonList, jsonNumber, jsonText, statusCodeLabel } from "../shared/json-path.ts";
 import { namedSource, type LayeredFields, type LayeredSource } from "../shared/layered-reader.ts";
 
@@ -19,23 +20,33 @@ const HTML_ENTITIES: Readonly<Record<string, string>> = {
 };
 
 /**
- * Walmart's page state (`__NEXT_DATA__`) under `props.pageProps.initialData.data`, or undefined.
+ * Walmart's page state (`__NEXT_DATA__`) under `props.pageProps.initialData.data`, when it is for the item
+ * the URL names; else undefined. Walmart moves between products without reloading, and Next.js never
+ * rewrites `__NEXT_DATA__`, so after a shopper clicks from one product to another the state still
+ * describes the first one: its price, specs and bullets would be saved under the second.
  *
- * @example jsonAt(walmartInitialData(page), ["product", "name"]) // "onn. 50\" 4K TV"
+ * @example jsonAt(walmartInitialData(page, "5074872077"), ["product", "name"]) // "onn. 50\" 4K TV"
  */
-export function walmartInitialData(page: PageNode): unknown {
-  return jsonAt(readEmbeddedJson(page, { scriptId: "__NEXT_DATA__" }), INITIAL_DATA);
+export function walmartInitialData(page: PageNode, itemId: string): unknown {
+  const data = jsonAt(readEmbeddedJson(page, { scriptId: "__NEXT_DATA__" }), INITIAL_DATA);
+  return stateItemId(data) === itemId ? data : undefined;
+}
+
+// Walmart writes the item id as a string; accept a number too.
+function stateItemId(data: unknown): string | undefined {
+  const itemId = jsonAt(data, ["product", "usItemId"]);
+  return typeof itemId === "number" ? String(itemId) : jsonText(itemId);
 }
 
 /**
  * Product fields from Walmart's page state: name, brand, current and was price, images, rating and
  * availability. `currency` is used when a price has no `currencyUnit`.
  *
- * @example walmartNextDataSource("USD")(page)?.price // { amount: 248, currency: "USD" }
+ * @example walmartNextDataSource("USD")(page, ref)?.price // { amount: 248, currency: "USD" }
  */
 export function walmartNextDataSource(currency: string): LayeredSource {
-  return namedSource("walmart-next-data", (page) => {
-    const product = jsonAt(walmartInitialData(page), ["product"]);
+  return namedSource("walmart-next-data", (page, ref) => {
+    const product = jsonAt(walmartInitialData(page, ref.productId), ["product"]);
     return product === undefined ? null : walmartProductFields(product, currency);
   });
 }
@@ -77,10 +88,10 @@ function walmartImages(product: unknown): string[] {
 /**
  * The specifications list from Walmart's page state as one "Specifications" group; [] when absent.
  *
- * @example readWalmartSpecGroups(page) // [{ title: "Specifications", specs: [{ label: "Brand", value: "onn." }] }]
+ * @example readWalmartSpecGroups(page, ref) // [{ title: "Specifications", specs: [{ label: "Brand", value: "onn." }] }]
  */
-export function readWalmartSpecGroups(page: PageNode): SpecGroup[] {
-  const specs = jsonList(jsonAt(walmartInitialData(page), ["idml", "specifications"]))
+export function readWalmartSpecGroups(page: PageNode, ref: ProductUrlRef): SpecGroup[] {
+  const specs = jsonList(jsonAt(walmartInitialData(page, ref.productId), ["idml", "specifications"]))
     .map(walmartSpec)
     .filter((spec): spec is Spec => spec !== null);
   return specs.length === 0 ? [] : [{ title: "Specifications", specs }];
@@ -95,10 +106,10 @@ function walmartSpec(entry: unknown): Spec | null {
 /**
  * The bullet points of Walmart's short description (HTML `<li>` items in page state); [] when it has none.
  *
- * @example readWalmartHighlights(page) // [{ heading: null, text: "4K Ultra HD resolution" }]
+ * @example readWalmartHighlights(page, ref) // [{ heading: null, text: "4K Ultra HD resolution" }]
  */
-export function readWalmartHighlights(page: PageNode): Highlight[] {
-  const html = jsonText(jsonAt(walmartInitialData(page), ["idml", "shortDescription"]));
+export function readWalmartHighlights(page: PageNode, ref: ProductUrlRef): Highlight[] {
+  const html = jsonText(jsonAt(walmartInitialData(page, ref.productId), ["idml", "shortDescription"]));
   if (html === undefined) return [];
   return [...html.matchAll(LIST_ITEM)]
     .map((match) => htmlToText(match[1] ?? ""))
