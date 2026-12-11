@@ -1,23 +1,13 @@
 import type { PageNode } from "../../page/page-node.ts";
 import type { Highlight, Money, Spec, SpecGroup } from "../../product-snapshot.ts";
 import { readEmbeddedJson } from "../shared/embedded-json.ts";
+import { htmlToText } from "../shared/html-text.ts";
 import type { ProductUrlRef } from "../shared/json-ld-extractor.ts";
 import { jsonAt, jsonList, jsonNumber, jsonText, statusCodeLabel } from "../shared/json-path.ts";
 import { namedSource, type LayeredFields, type LayeredSource } from "../shared/layered-reader.ts";
 
 const INITIAL_DATA = ["props", "pageProps", "initialData", "data"] as const;
 const LIST_ITEM = /<li\b[^>]*>([\s\S]*?)<\/li>/gi;
-const TAG = /<[^>]+>/g;
-const WHITESPACE_RUN = /\s+/g;
-const HTML_ENTITY = /&(?:amp|lt|gt|quot|#39|nbsp);/g;
-const HTML_ENTITIES: Readonly<Record<string, string>> = {
-  "&amp;": "&",
-  "&lt;": "<",
-  "&gt;": ">",
-  "&quot;": '"',
-  "&#39;": "'",
-  "&nbsp;": " ",
-};
 
 /**
  * Walmart's page state (`__NEXT_DATA__`) under `props.pageProps.initialData.data`, when it is for the item
@@ -115,12 +105,4 @@ export function readWalmartHighlights(page: PageNode, ref: ProductUrlRef): Highl
     .map((match) => htmlToText(match[1] ?? ""))
     .filter((text) => text !== "")
     .map((text) => ({ heading: null, text }));
-}
-
-function htmlToText(html: string): string {
-  return html
-    .replace(TAG, " ")
-    .replace(HTML_ENTITY, (entity) => HTML_ENTITIES[entity] ?? entity)
-    .replace(WHITESPACE_RUN, " ")
-    .trim();
 }

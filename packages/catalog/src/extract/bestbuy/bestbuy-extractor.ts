@@ -1,5 +1,6 @@
 import { parseMoney } from "../../money/parse-money.ts";
-import { firstText } from "../../page/page-node.ts";
+import { firstText, type PageNode } from "../../page/page-node.ts";
+import type { Money } from "../../product-snapshot.ts";
 import type { SupportedSite } from "../../sites/shopping-sites.ts";
 import { storeRegionMessage } from "../../sites/site-copy.ts";
 import {
@@ -13,19 +14,30 @@ import type { SiteExtractor } from "../site-extractor.ts";
 import { extractBestBuySpecGroups } from "./bestbuy-specs.ts";
 import { parseBestBuyProductUrl } from "./bestbuy-url.ts";
 
-const PRICE_SELECTORS = ['[data-testid="customer-price"] span', ".priceView-customer-price span"];
+// The price block's own spans: the div's text repeats the price, and a monthly-payment span sits beside it.
+const PRICE_SELECTORS = [
+  'div[data-testid="price-block-customer-price"] > span:not([data-testid="price-block-suggested-monthly-payment-price"])',
+] as const;
+const LIST_PRICE_SELECTORS = [
+  'div[data-testid="price-block-regular-price"] [data-testid="price-block-regular-price-message-text"] span',
+] as const;
 
 /**
- * The price shown on the page, for pages whose JSON-LD omits it; `currency` is used for a bare amount.
+ * The price and was price shown in Best Buy's price block, for pages whose JSON-LD omits them; `currency`
+ * is used for a bare amount.
  *
- * @example bestBuyPriceSource("USD")(page, ref) // { price: { amount: 279.99, currency: "USD" } }
+ * @example bestBuyPriceSource("USD")(page, ref) // { price: { amount: 529, currency: "USD" }, listPrice: { amount: 599.99, currency: "USD" } }
  */
 export function bestBuyPriceSource(currency: string): LayeredSource {
-  return namedSource("bestbuy-price", (page) => {
-    const text = firstText(page, PRICE_SELECTORS);
-    const price = text === null ? null : parseMoney(text, currency);
-    return price === null ? null : { price };
-  });
+  return namedSource("bestbuy-price", (page) => ({
+    price: shownPrice(page, PRICE_SELECTORS, currency),
+    listPrice: shownPrice(page, LIST_PRICE_SELECTORS, currency),
+  }));
+}
+
+function shownPrice(page: PageNode, selectors: readonly string[], currency: string): Money | undefined {
+  const text = firstText(page, selectors);
+  return (text === null ? null : parseMoney(text, currency)) ?? undefined;
 }
 
 /**
