@@ -14,7 +14,8 @@ interface CasePack {
 }
 
 /**
- * The case Dollar Tree sells a product in, from the JSON-LD offer's `priceSpecification.referenceQuantity`;
+ * The case Dollar Tree sells a product in, from the JSON-LD offer's `priceSpecification.referenceQuantity`
+ * (Dollar Tree writes `{"Value":"30","unitText":"C62"}`);
  * null when the offer is for a single unit or has no price.
  *
  * @example dollarTreeCasePack(page) // { casePrice: { amount: 30, currency: "USD" }, units: 24 }
@@ -43,6 +44,15 @@ const unitPriceSource = namedSource("dollartree-unit-price", (page) => {
   return { price: { amount, currency: pack.casePrice.currency } };
 });
 
+// Dollar Tree's og:title is an unfilled translation key on product pages; it is never the product's name.
+const UNFILLED_OG_TITLE = "ns.productsocialmetatags:resources.openGraphTitle";
+
+const dollarTreeMetaSource = namedSource("meta", (page, ref) => {
+  const fields = metaSource(page, ref);
+  if (fields?.title !== UNFILLED_OG_TITLE) return fields;
+  return { ...fields, title: undefined };
+});
+
 function readCaseSpecGroups(page: PageNode): SpecGroup[] {
   const pack = dollarTreeCasePack(page);
   if (pack === null) return [];
@@ -58,7 +68,7 @@ function readCaseSpecGroups(page: PageNode): SpecGroup[] {
 }
 
 /**
- * Dollar Tree product pages (beta: no captured page yet): JSON-LD, then the meta price tags. Dollar Tree
+ * Dollar Tree product pages (beta: no captured page yet): JSON-LD, then the meta tags. Dollar Tree
  * sells by the case online, so a case-pack product reads with its unit price, "Case of N" as its variant,
  * and the case price in a "Pack" section.
  *
@@ -67,7 +77,7 @@ function readCaseSpecGroups(page: PageNode): SpecGroup[] {
 export function createDollarTreeExtractor(site: SupportedSite): SiteExtractor {
   return createLayeredExtractor(site, {
     parseProductUrl: parseDollarTreeProductUrl,
-    sources: [unitPriceSource, jsonLdSource, metaSource],
+    sources: [unitPriceSource, jsonLdSource, dollarTreeMetaSource],
     readSpecGroups: readCaseSpecGroups,
     readVariant: (page) => {
       const pack = dollarTreeCasePack(page);

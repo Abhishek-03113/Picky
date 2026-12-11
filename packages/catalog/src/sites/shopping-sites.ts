@@ -188,8 +188,10 @@ const SITE_LIST = [
     brand: "Dollar Tree",
     reader: "dollartree",
     host: "www.dollartree.com",
-    // Product pages are /<slug>/<id>; the reader accepts only an all-digit id.
+    // Product pages are /<slug>/<id> with an all-digit id; "/*/*" also matches category pages, so the link
+    // check applies the same rule as the reader.
     productPaths: ["/*/*"],
+    productPathRule: /^\/[^/]+\/\d+\/?$/,
     productPagesHint: "/<name>/<number> pages",
     exampleUrl: "https://www.dollartree.com/item/123456",
     currency: "USD",
