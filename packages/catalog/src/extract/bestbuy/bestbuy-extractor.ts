@@ -1,6 +1,7 @@
 import { parseMoney } from "../../money/parse-money.ts";
 import { firstText } from "../../page/page-node.ts";
 import type { SupportedSite } from "../../sites/shopping-sites.ts";
+import { storeRegionMessage } from "../../sites/site-copy.ts";
 import {
   createLayeredExtractor,
   jsonLdSource,
@@ -37,5 +38,7 @@ export function createBestBuyExtractor(site: SupportedSite): SiteExtractor {
     parseProductUrl: parseBestBuyProductUrl,
     sources: [jsonLdSource, bestBuyPriceSource(site.currency), metaSource],
     readSpecGroups: extractBestBuySpecGroups,
+    // Visitors outside the US get a country picker instead of the product.
+    noProductMessage: storeRegionMessage(site.label, "US", "United States"),
   });
 }

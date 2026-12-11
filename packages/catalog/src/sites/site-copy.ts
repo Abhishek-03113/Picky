@@ -76,3 +76,25 @@ export function formatList(items: readonly string[], join: ListJoin): string {
   const type = join === "and" ? "conjunction" : "disjunction";
   return new Intl.ListFormat(LIST_LOCALE, { type }).format(items);
 }
+
+const STORE_REGION_PREFIX = "Picky reads ";
+
+/**
+ * Shown when a store page has no product, which happens when a store sends visitors from elsewhere to a
+ * country picker. Written for shoppers, so the extension shows it as is (see isStoreRegionMessage).
+ *
+ * @example storeRegionMessage("Best Buy", "US", "United States")
+ * // "Picky reads Best Buy's US site. If Best Buy asks you to choose a country, choose United States, then try again."
+ */
+export function storeRegionMessage(storeLabel: string, siteName: string, country: string): string {
+  return `${STORE_REGION_PREFIX}${storeLabel}'s ${siteName} site. If ${storeLabel} asks you to choose a country, choose ${country}, then try again.`;
+}
+
+/**
+ * Whether a failure reason is a storeRegionMessage, written for shoppers.
+ *
+ * @example isStoreRegionMessage(storeRegionMessage("Best Buy", "US", "United States")) // true
+ */
+export function isStoreRegionMessage(reason: string): boolean {
+  return reason.startsWith(STORE_REGION_PREFIX);
+}

@@ -15,6 +15,19 @@ import { parseEtsyProductUrl } from "./etsy-url.ts";
 const IMAGE_SIZE = /\/il_(?:\d+x\d+|\d+xN)\./;
 
 /**
+ * Meta tags without a price in another currency than the store's: Etsy's meta price can follow the
+ * visitor's currency while the rest of the page does not.
+ *
+ * @example inStoreCurrency(metaSource, "USD")(page, ref)?.price // undefined for a "EUR" meta price
+ */
+function inStoreCurrency(source: LayeredSource, currency: string): LayeredSource {
+  return namedSource(source.sourceName ?? "source", (page, ref) => {
+    const fields = source(page, ref);
+    return fields?.price === undefined || fields.price.currency === currency ? fields : { ...fields, price: undefined };
+  });
+}
+
+/**
  * Upgrades an Etsy image URL to the full-size rendition; other URLs pass through.
  *
  * @example fullSizeEtsyImage("https://i.etsystatic.com/1/r/il_570xN.123_abc.jpg") // ".../il_fullxfull.123_abc.jpg"
@@ -52,7 +65,13 @@ export function etsyWidgetsSource(currency: string): LayeredSource {
  */
 export function readEtsyHighlights(page: PageNode): Highlight[] {
   return page
-    .findAll('[data-appears-component-name="listing_page_highlights"] li, #product-details-content-toggle li')
+    .findAll(
+      [
+        '[data-appears-component-name="highlights"] li',
+        '[data-appears-component-name="listing_page_highlights"] li',
+        "#product-details-content-toggle li",
+      ].join(", "),
+    )
     .map((item) => item.text())
     .filter((text) => text !== "")
     .map((text) => ({ heading: null, text }));
@@ -66,7 +85,11 @@ export function readEtsyHighlights(page: PageNode): Highlight[] {
 export function createEtsyExtractor(site: SupportedSite): SiteExtractor {
   return createLayeredExtractor(site, {
     parseProductUrl: parseEtsyProductUrl,
-    sources: [withFullSizeImages(jsonLdSource), etsyWidgetsSource(site.currency), withFullSizeImages(metaSource)],
+    sources: [
+      withFullSizeImages(jsonLdSource),
+      etsyWidgetsSource(site.currency),
+      withFullSizeImages(inStoreCurrency(metaSource, site.currency)),
+    ],
     readHighlights: readEtsyHighlights,
   });
 }

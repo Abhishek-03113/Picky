@@ -13,9 +13,11 @@ export {
 export { isBetaStore, shoppingStores, type ShoppingStore } from "./shopping-stores.ts";
 export {
   formatList,
+  isStoreRegionMessage,
   storeBrandsText,
   storeNameWithDomains,
   storeNamesWithDomains,
+  storeRegionMessage,
   supportedDomainsText,
   supportedStoresText,
   type ListJoin,
