@@ -41,7 +41,9 @@ function shownPrice(page: PageNode, selectors: readonly string[], currency: stri
 }
 
 // The product name block, the only place a discontinued item's page names it (no JSON-LD, h1 or og:title).
-const NAME_SELECTORS = ["div.font-500.text-5.leading-5.text-default"] as const;
+const NAME_BLOCK = "div.font-500.text-5.leading-5.text-default";
+// Refurbished product pages style their "About refurbished" box the same way as the name.
+const NOT_A_NAME = /^about refurbished$/i;
 const COUNTRY_PICKER_TITLE = /select your country/i;
 
 /**
@@ -50,7 +52,10 @@ const COUNTRY_PICKER_TITLE = /select your country/i;
  * @example bestBuyNameSource(page, ref) // { title: "Sony 55\" Class BRAVIA 7 4K TV" }
  */
 export const bestBuyNameSource: LayeredSource = namedSource("bestbuy-name", (page) => ({
-  title: firstText(page, NAME_SELECTORS) ?? undefined,
+  title: page
+    .findAll(NAME_BLOCK)
+    .map((block) => block.text())
+    .find((text) => text !== "" && !NOT_A_NAME.test(text)),
 }));
 
 /**
