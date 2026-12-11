@@ -3,7 +3,8 @@ import type { Highlight, Spec, SpecGroup } from "../../product-snapshot.ts";
 import { readEmbeddedJson } from "../shared/embedded-json.ts";
 import { htmlToText } from "../shared/html-text.ts";
 import type { ProductUrlRef } from "../shared/json-ld-extractor.ts";
-import { jsonAt, jsonList, jsonText } from "../shared/json-path.ts";
+import { jsonAt, jsonList, jsonNumber, jsonText } from "../shared/json-path.ts";
+import { namedSource, type LayeredFields, type LayeredSource } from "../shared/layered-reader.ts";
 
 // The query whose result lays out the product page; other dehydrated queries are for other widgets.
 const LAYOUT_QUERY_PREFIX = "platform/domain-cdui-orchestrations/fetch-cdui-layout-v1";
@@ -31,6 +32,30 @@ export function targetProductState(page: PageNode, tcin: string): unknown {
   const stateTcin = jsonAt(product, ["tcin"]);
   const otherProduct = stateTcin !== undefined && String(stateTcin) !== tcin;
   return otherProduct ? undefined : product;
+}
+
+/**
+ * Brand, rating and the image gallery from Target's page state (it has no availability).
+ *
+ * @example targetStateSource(page, ref) // { brand: "Apple", rating: { average: 4.6, count: 1284 }, images: ["https://…"] }
+ */
+export const targetStateSource: LayeredSource = namedSource("target-next-data", (page, ref) => {
+  const product = targetProductState(page, ref.productId);
+  return product === undefined ? null : targetProductFields(product);
+});
+
+function targetProductFields(product: unknown): Partial<LayeredFields> {
+  const rating = jsonAt(product, ["ratings_and_reviews", "statistics", "rating"]);
+  const average = jsonNumber(jsonAt(rating, ["average"]));
+  const imageInfo = jsonAt(product, ["item", "enrichment", "image_info"]);
+  const images = [jsonAt(imageInfo, ["primary_image"]), ...jsonList(jsonAt(imageInfo, ["alternate_images"]))]
+    .map((image) => jsonText(jsonAt(image, ["url"])))
+    .filter((url): url is string => url !== undefined);
+  return {
+    brand: jsonText(jsonAt(product, ["item", "primary_brand", "name"])),
+    rating: average === undefined ? undefined : { average, count: jsonNumber(jsonAt(rating, ["count"])) ?? 0 },
+    images,
+  };
 }
 
 /**
